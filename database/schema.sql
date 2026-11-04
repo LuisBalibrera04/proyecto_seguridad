@@ -38,8 +38,6 @@ CREATE TABLE detalle_factura (
     FOREIGN KEY (producto_id) REFERENCES productos(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Seed (Datos iniciales ficticios exigidos por la guía)
--- Contraseña de prueba para todos: '123456' (Hash generado con bcrypt)
 INSERT INTO usuarios (nombre, email, password_hash, rol) VALUES
 ('Admin Lab', 'admin@tienda.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'administrador'),
 ('Vendedor 1', 'vendedor@tienda.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'vendedor'),
