@@ -1,0 +1,17 @@
+# Archivos de configuración local con credenciales
+config/local.php
+
+# Máquinas virtuales y discos de VirtualBox
+*.vdi
+*.vbox
+*.vbox-prev
+*.ova
+
+# Volcados y registros
+*.sql.gz
+*.log
+
+# Archivos de entorno y temporales del sistema
+.env
+.DS_Store
+Thumbs.db
