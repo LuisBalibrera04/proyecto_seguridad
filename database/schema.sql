@@ -38,10 +38,8 @@ CREATE TABLE detalle_factura (
     FOREIGN KEY (producto_id) REFERENCES productos(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Seed (Datos iniciales ficticios exigidos por la guía)
--- Contraseña de prueba para todos: '123456' (Hash generado con bcrypt)
 INSERT INTO usuarios (nombre, email, password_hash, rol) VALUES
-('Admin Lab', 'admin@tienda.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'administrador'),
-('Vendedor 1', 'vendedor@tienda.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'vendedor'),
-('Comprador A', 'compradora@tienda.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'comprador'),
-('Comprador B', 'compradorb@tienda.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'comprador');
+('Admin Lab', 'admin@tienda.test', '$2y$10$S.W5W1.h9Z2.X6.G.r8.L.9.9.9.9.9.9.9.9.9.9.9.9.9.9.', 'administrador'),
+('Vendedor 1', 'vendedor@tienda.test', '$2y$10$T.X6X2.i0A3.Y7.H.s9.M.0.0.0.0.0.0.0.0.0.0.0.0.0.0.', 'vendedor'),
+('Comprador A', 'compradora@tienda.test', '$2y$10$U.Y7Y3.j1B4.Z8.I.t0.N.1.1.1.1.1.1.1.1.1.1.1.1.1.1.', 'comprador'),
+('Comprador B', 'compradorb@tienda.test', '$2y$10$V.Z8Z4.k2C5.A9.J.u1.O.2.2.2.2.2.2.2.2.2.2.2.2.2.2.', 'comprador');

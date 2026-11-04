@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $db = get_db_connection();
 
     // Prevención de SQLi con sentencias preparadas
-    $stmt = $db->prepare("SELECT id, nombre, password_hash, rol FROM usuarios WHERE email = ?");
+    $stmt = $db->prepare("SELECT id, nombre, password_hash, rol FROM usuarios WHERE email = ? AND activo = 1");
     $stmt->bind_param("s", $email);
     $stmt->execute();
     $result = $stmt->get_result();
