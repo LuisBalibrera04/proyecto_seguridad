@@ -47,6 +47,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
     <h2>Iniciar Sesión</h2>
+    <?php if (isset($_GET['registrado'])): ?>
+        <p style="color: green;"><strong>Cuenta creada. Ya puedes iniciar sesión.</strong></p>
+    <?php endif; ?>
     <?php if ($error): ?>
         <p style="color: red;"><strong><?= htmlspecialchars($error) ?></strong></p>
     <?php endif; ?>
@@ -55,5 +58,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <label>Contraseña: <input type="password" name="password" required></label><br><br>
         <button type="submit">Entrar</button>
     </form>
+    <p>¿No tienes cuenta? <a href="/register.php">Regístrate</a></p>
 </body>
 </html>
