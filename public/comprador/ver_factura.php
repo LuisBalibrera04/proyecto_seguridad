@@ -33,40 +33,78 @@ $stmt->close();
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
     <title>Factura #<?= htmlspecialchars((string) $factura['id']) ?> - Tienda Lab</title>
+    <script src="/assets/js/theme-init.js"></script>
+    <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script src="/assets/js/app.js" defer></script>
 </head>
-<body>
-    <h2>Factura #<?= htmlspecialchars((string) $factura['id']) ?></h2>
-    <p>
-        <a href="mis_facturas.php">Mis compras</a>
-        | <a href="index.php">Seguir comprando</a>
-        | <a href="/">Catálogo</a>
-        | <a href="/logout.php">Cerrar sesión</a>
-    </p>
-    <p>
-        <strong>Fecha:</strong> <?= htmlspecialchars($factura['fecha']) ?><br>
-        <strong>Comprador:</strong> <?= htmlspecialchars($factura['nombre']) ?><br>
-        <strong>Email:</strong> <?= htmlspecialchars($factura['email']) ?>
-    </p>
-    <table border="1" cellpadding="5">
-        <tr>
-            <th>Producto</th>
-            <th>Cantidad</th>
-            <th>Precio unitario</th>
-            <th>Subtotal</th>
-        </tr>
-        <?php foreach ($detalle as $d): ?>
-            <tr>
-                <td><?= htmlspecialchars($d['nombre']) ?></td>
-                <td><?= htmlspecialchars((string) $d['cantidad']) ?></td>
-                <td>$<?= htmlspecialchars(number_format((float) $d['precio_unitario'], 2)) ?></td>
-                <td>$<?= htmlspecialchars(number_format((int) $d['cantidad'] * (float) $d['precio_unitario'], 2)) ?></td>
-            </tr>
-        <?php endforeach; ?>
-        <tr>
-            <td colspan="3"><strong>Total</strong></td>
-            <td><strong>$<?= htmlspecialchars(number_format((float) $factura['total'], 2)) ?></strong></td>
-        </tr>
-    </table>
+<body class="page-shop">
+    <?php require __DIR__ . '/../../src/partials/header.php'; ?>
+    <main id="contenido" class="container">
+        <nav aria-label="Navegación del comprador">
+            <ul class="breadcrumb">
+                <li><a href="mis_facturas.php"><?= tl_icon('arrow-left') ?> Mis compras</a></li>
+                <li><a href="index.php"><?= tl_icon('store') ?> Seguir comprando</a></li>
+            </ul>
+        </nav>
+
+        <div class="ticket-wrap">
+            <div class="ticket-actions">
+                <button class="btn btn-primary" type="button" data-print hidden><?= tl_icon('printer') ?> Imprimir</button>
+            </div>
+            <div class="ticket-shadow">
+                <article class="ticket" aria-labelledby="ticket-title">
+                    <div class="ticket__head">
+                        <?= tl_icon('chip', 'ticket__logo') ?>
+                        <span class="ticket__brand">Tienda Lab</span>
+                        <span class="ticket__sub">Electrónica y componentes</span>
+                        <h1 class="ticket__title" id="ticket-title">Factura #<?= htmlspecialchars((string) $factura['id']) ?></h1>
+                    </div>
+                    <dl class="ticket__meta">
+                        <dt>Fecha</dt>
+                        <dd><?= htmlspecialchars($factura['fecha']) ?></dd>
+                        <dt>Comprador</dt>
+                        <dd><?= htmlspecialchars($factura['nombre']) ?></dd>
+                        <dt>Email</dt>
+                        <dd><?= htmlspecialchars($factura['email']) ?></dd>
+                    </dl>
+                    <table class="ticket-table">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th class="num">Cant.</th>
+                                <th class="num">P. unit.</th>
+                                <th class="num">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($detalle as $d): ?>
+                                <tr>
+                                    <td><?= htmlspecialchars($d['nombre']) ?></td>
+                                    <td class="num"><?= htmlspecialchars((string) $d['cantidad']) ?></td>
+                                    <td class="num">$<?= htmlspecialchars(number_format((float) $d['precio_unitario'], 2)) ?></td>
+                                    <td class="num">$<?= htmlspecialchars(number_format((int) $d['cantidad'] * (float) $d['precio_unitario'], 2)) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                            <tr class="total-row">
+                                <td colspan="3">Total</td>
+                                <td class="num">$<?= htmlspecialchars(number_format((float) $factura['total'], 2)) ?></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="ticket__code">
+                        <?= tl_barcode((int) $factura['id']) ?>
+                        <span class="ticket__digits"><?= htmlspecialchars(str_pad((string) (int) $factura['id'], 10, '0', STR_PAD_LEFT)) ?></span>
+                    </div>
+                    <p class="ticket__thanks">Gracias por su compra</p>
+                    <p class="ticket__fine">Conserve este ticket · Garantía 12 meses</p>
+                </article>
+            </div>
+        </div>
+    </main>
+    <?php require __DIR__ . '/../../src/partials/footer.php'; ?>
 </body>
 </html>

@@ -71,31 +71,93 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
     <title>Nuevo usuario - Administración - Tienda Lab</title>
+    <script src="/assets/js/theme-init.js"></script>
+    <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script src="/assets/js/app.js" defer></script>
 </head>
-<body>
-    <h2>Nuevo usuario</h2>
-    <p>
-        <a href="usuarios.php">Usuarios</a>
-        | <a href="index.php">Panel</a>
-        | <a href="/">Catálogo</a>
-        | <a href="/logout.php">Cerrar sesión</a>
-    </p>
-    <?php if ($error): ?>
-        <p style="color: red;"><strong><?= htmlspecialchars($error) ?></strong></p>
-    <?php endif; ?>
-    <form method="POST" action="usuarios_crear.php">
-        <label>Nombre: <input type="text" name="nombre" maxlength="100" value="<?= htmlspecialchars($nombre) ?>" required></label><br><br>
-        <label>Email: <input type="email" name="email" maxlength="150" value="<?= htmlspecialchars($email) ?>" required></label><br><br>
-        <label>Contraseña: <input type="password" name="password" minlength="8" required></label><br><br>
-        <label>Rol:
-            <select name="rol" required>
-                <?php foreach ($roles as $r): ?>
-                    <option value="<?= htmlspecialchars($r) ?>"<?= $r === $rol ? ' selected' : '' ?>><?= htmlspecialchars($r) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </label><br><br>
-        <button type="submit">Crear usuario</button>
-    </form>
+<body class="page-dash">
+    <?php require __DIR__ . '/../../src/partials/header.php'; ?>
+    <div class="dash">
+        <?php $tl_activo = 'usuarios_crear'; require __DIR__ . '/../../src/partials/sidebar.php'; ?>
+        <main id="contenido" class="dash__main">
+            <div class="toast-region">
+                <?php if ($error): ?>
+                    <?= tl_toast('error', $error) ?>
+                <?php endif; ?>
+            </div>
+            <div class="page-head">
+                <div>
+                    <span class="eyebrow">Administración</span>
+                    <h1>Nuevo usuario</h1>
+                    <p>Crea una cuenta y define su rol.</p>
+                </div>
+            </div>
+            <section class="form-card glass" aria-label="Formulario de nuevo usuario">
+                <form method="POST" action="usuarios_crear.php">
+                    <div class="form-section">
+                        <div class="form-section__head">
+                            <h2><?= tl_icon('user') ?> Datos de la cuenta</h2>
+                            <p>Nombre visible y correo de acceso.</p>
+                        </div>
+                        <div class="form-section__body">
+                            <div class="field">
+                                <label class="field__label" for="u-nombre">Nombre</label>
+                                <div class="input-wrap">
+                                    <?= tl_icon('user') ?>
+                                    <input id="u-nombre" type="text" name="nombre" maxlength="100" value="<?= htmlspecialchars($nombre) ?>" required>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label class="field__label" for="u-email">Email</label>
+                                <div class="input-wrap">
+                                    <?= tl_icon('mail') ?>
+                                    <input id="u-email" type="email" name="email" maxlength="150" value="<?= htmlspecialchars($email) ?>" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section__head">
+                            <h2><?= tl_icon('lock') ?> Acceso</h2>
+                            <p>Contraseña inicial y rol del usuario.</p>
+                        </div>
+                        <div class="form-section__body">
+                            <div class="field">
+                                <label class="field__label" for="u-password">Contraseña</label>
+                                <div class="input-wrap input-wrap--action">
+                                    <?= tl_icon('lock') ?>
+                                    <input id="u-password" type="password" name="password" minlength="8" autocomplete="new-password" aria-describedby="u-password-hint" required>
+                                    <button class="input-action" type="button" data-toggle-password aria-controls="u-password" aria-pressed="false" aria-label="Mostrar contraseña" hidden>
+                                        <?= tl_icon('eye', 'icon icon-show') ?><?= tl_icon('eye-off', 'icon icon-hide') ?>
+                                    </button>
+                                </div>
+                                <p class="field__hint" id="u-password-hint">Mínimo 8 caracteres.</p>
+                            </div>
+                            <div class="field">
+                                <label class="field__label" for="u-rol">Rol</label>
+                                <div class="input-wrap">
+                                    <?= tl_icon('shield') ?>
+                                    <select id="u-rol" name="rol" required>
+                                        <?php foreach ($roles as $r): ?>
+                                            <option value="<?= htmlspecialchars($r) ?>"<?= $r === $rol ? ' selected' : '' ?>><?= htmlspecialchars($r) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <a class="btn btn-secondary" href="usuarios.php">Cancelar</a>
+                        <button class="btn btn-primary btn-glow" type="submit"><?= tl_icon('user-plus') ?> Crear usuario</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+    <?php require __DIR__ . '/../../src/partials/footer.php'; ?>
 </body>
 </html>
