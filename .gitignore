@@ -15,3 +15,7 @@ config/local.php
 .env
 .DS_Store
 Thumbs.db
+
+# Imágenes subidas por los vendedores (solo se versiona la carpeta)
+public/uploads/*
+!public/uploads/.gitkeep
