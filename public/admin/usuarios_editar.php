@@ -108,45 +108,100 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
     <title>Editar usuario - Administración - Tienda Lab</title>
+    <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css">
+    <script src="/assets/js/app.js" defer></script>
 </head>
-<body>
+<body class="page-dash">
     <?php require __DIR__ . '/../../src/partials/header.php'; ?>
-    <main class="container container--form">
-        <div class="page-head">
-            <div>
-                <span class="eyebrow">Administración</span>
-                <h1>Editar usuario #<?= htmlspecialchars((string) $id) ?></h1>
+    <div class="dash">
+        <?php $tl_activo = 'usuarios'; require __DIR__ . '/../../src/partials/sidebar.php'; ?>
+        <main id="contenido" class="dash__main">
+            <div class="toast-region">
+                <?php if ($error): ?>
+                    <?= tl_toast('error', $error) ?>
+                <?php endif; ?>
             </div>
-        </div>
-        <nav class="subnav" aria-label="Administración">
-            <a href="usuarios.php">Usuarios</a>
-            <a href="index.php">Panel</a>
-        </nav>
-        <section class="panel">
-            <?php if ($error): ?>
-                <p class="alert alert-error" role="alert"><?= htmlspecialchars($error) ?></p>
-            <?php endif; ?>
+            <nav aria-label="Navegación del panel">
+                <ul class="breadcrumb">
+                    <li><a href="usuarios.php"><?= tl_icon('arrow-left') ?> Usuarios</a></li>
+                </ul>
+            </nav>
+            <div class="page-head">
+                <div>
+                    <span class="eyebrow">Administración</span>
+                    <h1>Editar usuario #<?= htmlspecialchars((string) $id) ?></h1>
+                    <p><?= htmlspecialchars($usuario['email']) ?></p>
+                </div>
+            </div>
             <?php if ($es_propio): ?>
-                <p class="alert alert-info">Estás editando tu propia cuenta: no puedes cambiar tu rol ni desactivarte.</p>
+                <p class="notice"><?= tl_icon('info') ?> Estás editando tu propia cuenta: no puedes cambiar tu rol ni desactivarte.</p>
             <?php endif; ?>
-            <form class="form" method="POST" action="usuarios_editar.php?id=<?= htmlspecialchars((string) $id) ?>">
-                <label>Nombre <input type="text" name="nombre" maxlength="100" value="<?= htmlspecialchars($nombre) ?>" required></label>
-                <label>Email <input type="email" name="email" maxlength="150" value="<?= htmlspecialchars($email) ?>" required></label>
-                <label>Rol
-                    <select name="rol" required>
-                        <?php foreach ($roles as $r): ?>
-                            <option value="<?= htmlspecialchars($r) ?>"<?= $r === $rol ? ' selected' : '' ?>><?= htmlspecialchars($r) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </label>
-                <label class="check"><input type="checkbox" name="activo" value="1"<?= $activo ? ' checked' : '' ?>> Activo</label>
-                <label>Nueva contraseña <span class="hint">Déjala vacía para no cambiarla.</span> <input type="password" name="password" minlength="8" autocomplete="new-password"></label>
-                <button class="btn btn-primary" type="submit">Guardar cambios</button>
-            </form>
-        </section>
-    </main>
+            <section class="form-card glass" aria-label="Formulario de edición de usuario">
+                <form method="POST" action="usuarios_editar.php?id=<?= htmlspecialchars((string) $id) ?>">
+                    <div class="form-section">
+                        <div class="form-section__head">
+                            <h2><?= tl_icon('user') ?> Datos de la cuenta</h2>
+                            <p>Nombre visible y correo de acceso.</p>
+                        </div>
+                        <div class="form-section__body">
+                            <div class="field">
+                                <label class="field__label" for="u-nombre">Nombre</label>
+                                <div class="input-wrap">
+                                    <?= tl_icon('user') ?>
+                                    <input id="u-nombre" type="text" name="nombre" maxlength="100" value="<?= htmlspecialchars($nombre) ?>" required>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label class="field__label" for="u-email">Email</label>
+                                <div class="input-wrap">
+                                    <?= tl_icon('mail') ?>
+                                    <input id="u-email" type="email" name="email" maxlength="150" value="<?= htmlspecialchars($email) ?>" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section__head">
+                            <h2><?= tl_icon('lock') ?> Acceso</h2>
+                            <p>Rol, estado y cambio opcional de contraseña.</p>
+                        </div>
+                        <div class="form-section__body">
+                            <div class="field">
+                                <label class="field__label" for="u-rol">Rol</label>
+                                <div class="input-wrap">
+                                    <?= tl_icon('shield') ?>
+                                    <select id="u-rol" name="rol" required>
+                                        <?php foreach ($roles as $r): ?>
+                                            <option value="<?= htmlspecialchars($r) ?>"<?= $r === $rol ? ' selected' : '' ?>><?= htmlspecialchars($r) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                            </div>
+                            <label class="switch"><input type="checkbox" name="activo" value="1"<?= $activo ? ' checked' : '' ?>> Activo</label>
+                            <div class="field">
+                                <label class="field__label" for="u-password">Nueva contraseña</label>
+                                <div class="input-wrap input-wrap--action">
+                                    <?= tl_icon('lock') ?>
+                                    <input id="u-password" type="password" name="password" minlength="8" autocomplete="new-password" aria-describedby="u-password-hint">
+                                    <button class="input-action" type="button" data-toggle-password aria-controls="u-password" aria-pressed="false" aria-label="Mostrar contraseña" hidden>
+                                        <?= tl_icon('eye', 'icon icon-show') ?><?= tl_icon('eye-off', 'icon icon-hide') ?>
+                                    </button>
+                                </div>
+                                <p class="field__hint" id="u-password-hint">Déjala vacía para no cambiarla.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <a class="btn btn-secondary" href="usuarios.php">Cancelar</a>
+                        <button class="btn btn-primary btn-glow" type="submit"><?= tl_icon('check') ?> Guardar cambios</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
     <?php require __DIR__ . '/../../src/partials/footer.php'; ?>
 </body>
 </html>

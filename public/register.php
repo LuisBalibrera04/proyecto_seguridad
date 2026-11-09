@@ -75,26 +75,75 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
     <title>Registro - Tienda Lab</title>
+    <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css">
+    <script src="/assets/js/app.js" defer></script>
 </head>
-<body>
+<body class="page-auth">
     <?php require __DIR__ . '/../src/partials/header.php'; ?>
-    <main class="container container--narrow">
-        <section class="panel">
-            <span class="eyebrow">Nueva cuenta</span>
-            <h1>Crear Cuenta</h1>
-            <?php if ($error): ?>
-                <p class="alert alert-error" role="alert"><?= htmlspecialchars($error) ?></p>
-            <?php endif; ?>
+    <main id="contenido" class="auth">
+        <section class="auth-art glass" aria-labelledby="auth-art-title">
+            <div>
+                <span class="eyebrow">Tienda Lab</span>
+                <h1 id="auth-art-title">Tu laboratorio, <span class="text-gradient">siempre conectado</span></h1>
+                <p>Compra componentes, sigue tus pedidos y gestiona tu catálogo desde un solo lugar.</p>
+            </div>
+            <?php require __DIR__ . '/../src/partials/circuit.php'; ?>
+            <ul class="auth-list">
+                <li><?= tl_icon('truck') ?> Envío a todo el país</li>
+                <li><?= tl_icon('shield') ?> Garantía de 12 meses</li>
+                <li><?= tl_icon('headset') ?> Soporte técnico para tus proyectos</li>
+            </ul>
+        </section>
+        <section class="auth-card glass" aria-labelledby="register-title">
+            <h2 id="register-title">Crear Cuenta</h2>
+            <p class="auth-card__lead">Regístrate como comprador en menos de un minuto.</p>
+            <div class="toast-region">
+                <?php if ($error): ?>
+                    <?= tl_toast('error', $error) ?>
+                <?php endif; ?>
+            </div>
             <form class="form" method="POST" action="/register.php">
-                <label>Nombre <input type="text" name="nombre" maxlength="100" value="<?= htmlspecialchars($nombre) ?>" autocomplete="name" required></label>
-                <label>Email <input type="email" name="email" maxlength="150" value="<?= htmlspecialchars($email) ?>" autocomplete="email" required></label>
-                <label>Contraseña <span class="hint">Mínimo 8 caracteres.</span> <input type="password" name="password" minlength="8" autocomplete="new-password" required></label>
-                <label>Confirmar contraseña <input type="password" name="password_confirm" minlength="8" autocomplete="new-password" required></label>
-                <button class="btn btn-primary btn-block" type="submit">Registrarse</button>
+                <div class="field">
+                    <label class="field__label" for="reg-nombre">Nombre</label>
+                    <div class="input-wrap">
+                        <?= tl_icon('user') ?>
+                        <input id="reg-nombre" type="text" name="nombre" maxlength="100" value="<?= htmlspecialchars($nombre) ?>" autocomplete="name" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="reg-email">Email</label>
+                    <div class="input-wrap">
+                        <?= tl_icon('mail') ?>
+                        <input id="reg-email" type="email" name="email" maxlength="150" value="<?= htmlspecialchars($email) ?>" autocomplete="email" placeholder="tu@correo.com" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="reg-password">Contraseña</label>
+                    <div class="input-wrap input-wrap--action">
+                        <?= tl_icon('lock') ?>
+                        <input id="reg-password" type="password" name="password" minlength="8" autocomplete="new-password" aria-describedby="reg-password-hint" required>
+                        <button class="input-action" type="button" data-toggle-password aria-controls="reg-password" aria-pressed="false" aria-label="Mostrar contraseña" hidden>
+                            <?= tl_icon('eye', 'icon icon-show') ?><?= tl_icon('eye-off', 'icon icon-hide') ?>
+                        </button>
+                    </div>
+                    <p class="field__hint" id="reg-password-hint">Mínimo 8 caracteres.</p>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="reg-password2">Confirmar contraseña</label>
+                    <div class="input-wrap input-wrap--action">
+                        <?= tl_icon('lock') ?>
+                        <input id="reg-password2" type="password" name="password_confirm" minlength="8" autocomplete="new-password" required>
+                        <button class="input-action" type="button" data-toggle-password aria-controls="reg-password2" aria-pressed="false" aria-label="Mostrar contraseña" hidden>
+                            <?= tl_icon('eye', 'icon icon-show') ?><?= tl_icon('eye-off', 'icon icon-hide') ?>
+                        </button>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-lg btn-block btn-glow" type="submit">Registrarse <?= tl_icon('arrow') ?></button>
             </form>
-            <p class="form-footer">¿Ya tienes cuenta? <a href="/login.php">Inicia sesión</a></p>
+            <p class="auth-card__foot">¿Ya tienes cuenta? <a href="/login.php">Inicia sesión</a></p>
         </section>
     </main>
     <?php require __DIR__ . '/../src/partials/footer.php'; ?>

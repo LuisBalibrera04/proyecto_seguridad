@@ -34,56 +34,75 @@ $stmt->close();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
     <title>Factura #<?= htmlspecialchars((string) $factura['id']) ?> - Tienda Lab</title>
+    <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css">
+    <script src="/assets/js/app.js" defer></script>
 </head>
-<body>
+<body class="page-shop">
     <?php require __DIR__ . '/../../src/partials/header.php'; ?>
-    <main class="container">
-        <nav class="subnav" aria-label="Comprador">
-            <a href="mis_facturas.php">Mis compras</a>
-            <a href="index.php">Seguir comprando</a>
+    <main id="contenido" class="container">
+        <nav aria-label="Navegación del comprador">
+            <ul class="breadcrumb">
+                <li><a href="mis_facturas.php"><?= tl_icon('arrow-left') ?> Mis compras</a></li>
+                <li><a href="index.php"><?= tl_icon('store') ?> Seguir comprando</a></li>
+            </ul>
         </nav>
-        <section class="ticket">
-            <div class="ticket__head">
-                <strong>Tienda Lab</strong>
-                <span>Electrónica y componentes</span>
-                <h1>Factura #<?= htmlspecialchars((string) $factura['id']) ?></h1>
+
+        <div class="ticket-wrap">
+            <div class="ticket-actions">
+                <button class="btn btn-primary" type="button" data-print hidden><?= tl_icon('printer') ?> Imprimir</button>
             </div>
-            <dl class="ticket__meta">
-                <dt>Fecha</dt>
-                <dd><?= htmlspecialchars($factura['fecha']) ?></dd>
-                <dt>Comprador</dt>
-                <dd><?= htmlspecialchars($factura['nombre']) ?></dd>
-                <dt>Email</dt>
-                <dd><?= htmlspecialchars($factura['email']) ?></dd>
-            </dl>
-            <table class="ticket-table">
-                <thead>
-                    <tr>
-                        <th>Producto</th>
-                        <th class="num">Cant.</th>
-                        <th class="num">P. unit.</th>
-                        <th class="num">Subtotal</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($detalle as $d): ?>
-                        <tr>
-                            <td><?= htmlspecialchars($d['nombre']) ?></td>
-                            <td class="num"><?= htmlspecialchars((string) $d['cantidad']) ?></td>
-                            <td class="num">$<?= htmlspecialchars(number_format((float) $d['precio_unitario'], 2)) ?></td>
-                            <td class="num">$<?= htmlspecialchars(number_format((int) $d['cantidad'] * (float) $d['precio_unitario'], 2)) ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    <tr class="total-row">
-                        <td colspan="3"><strong>Total</strong></td>
-                        <td class="num"><strong>$<?= htmlspecialchars(number_format((float) $factura['total'], 2)) ?></strong></td>
-                    </tr>
-                </tbody>
-            </table>
-            <p class="ticket__foot">*** Gracias por su compra ***</p>
-        </section>
+            <div class="ticket-shadow">
+                <article class="ticket" aria-labelledby="ticket-title">
+                    <div class="ticket__head">
+                        <?= tl_icon('chip', 'ticket__logo') ?>
+                        <span class="ticket__brand">Tienda Lab</span>
+                        <span class="ticket__sub">Electrónica y componentes</span>
+                        <h1 class="ticket__title" id="ticket-title">Factura #<?= htmlspecialchars((string) $factura['id']) ?></h1>
+                    </div>
+                    <dl class="ticket__meta">
+                        <dt>Fecha</dt>
+                        <dd><?= htmlspecialchars($factura['fecha']) ?></dd>
+                        <dt>Comprador</dt>
+                        <dd><?= htmlspecialchars($factura['nombre']) ?></dd>
+                        <dt>Email</dt>
+                        <dd><?= htmlspecialchars($factura['email']) ?></dd>
+                    </dl>
+                    <table class="ticket-table">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th class="num">Cant.</th>
+                                <th class="num">P. unit.</th>
+                                <th class="num">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($detalle as $d): ?>
+                                <tr>
+                                    <td><?= htmlspecialchars($d['nombre']) ?></td>
+                                    <td class="num"><?= htmlspecialchars((string) $d['cantidad']) ?></td>
+                                    <td class="num">$<?= htmlspecialchars(number_format((float) $d['precio_unitario'], 2)) ?></td>
+                                    <td class="num">$<?= htmlspecialchars(number_format((int) $d['cantidad'] * (float) $d['precio_unitario'], 2)) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                            <tr class="total-row">
+                                <td colspan="3">Total</td>
+                                <td class="num">$<?= htmlspecialchars(number_format((float) $factura['total'], 2)) ?></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="ticket__code">
+                        <?= tl_barcode((int) $factura['id']) ?>
+                        <span class="ticket__digits"><?= htmlspecialchars(str_pad((string) (int) $factura['id'], 10, '0', STR_PAD_LEFT)) ?></span>
+                    </div>
+                    <p class="ticket__thanks">Gracias por su compra</p>
+                    <p class="ticket__fine">Conserve este ticket · Garantía 12 meses</p>
+                </article>
+            </div>
+        </div>
     </main>
     <?php require __DIR__ . '/../../src/partials/footer.php'; ?>
 </body>

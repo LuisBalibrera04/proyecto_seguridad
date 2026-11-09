@@ -74,35 +74,101 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
     <title>Nuevo producto - Tienda Lab</title>
+    <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css">
+    <script src="/assets/js/app.js" defer></script>
 </head>
-<body>
+<body class="page-dash">
     <?php require __DIR__ . '/../../src/partials/header.php'; ?>
-    <main class="container container--form">
-        <div class="page-head">
-            <div>
-                <span class="eyebrow">Panel de vendedor</span>
-                <h1>Nuevo producto</h1>
+    <div class="dash">
+        <?php $tl_activo = 'crear'; require __DIR__ . '/../../src/partials/sidebar.php'; ?>
+        <main id="contenido" class="dash__main">
+            <div class="toast-region">
+                <?php if ($error): ?>
+                    <?= tl_toast('error', $error) ?>
+                <?php endif; ?>
             </div>
-        </div>
-        <nav class="subnav" aria-label="Vendedor">
-            <a href="index.php">Mis productos</a>
-        </nav>
-        <section class="panel">
-            <?php if ($error): ?>
-                <p class="alert alert-error" role="alert"><?= htmlspecialchars($error) ?></p>
-            <?php endif; ?>
-            <form class="form" method="POST" action="crear.php" enctype="multipart/form-data">
-                <label>Nombre <input type="text" name="nombre" maxlength="150" value="<?= htmlspecialchars($nombre) ?>" required></label>
-                <label>Descripción <textarea name="descripcion" rows="4" cols="50"><?= htmlspecialchars($descripcion) ?></textarea></label>
-                <label>Precio <input type="number" name="precio" step="0.01" min="0.01" value="<?= htmlspecialchars($precio) ?>" required></label>
-                <label>Stock <input type="number" name="stock" step="1" min="0" value="<?= htmlspecialchars($stock) ?>" required></label>
-                <label>Imagen <span class="hint">JPG, PNG o WEBP, máx. 2 MB.</span> <input type="file" name="imagen" accept="image/jpeg,image/png,image/webp"></label>
-                <button class="btn btn-primary" type="submit">Guardar</button>
-            </form>
-        </section>
-    </main>
+            <div class="page-head">
+                <div>
+                    <span class="eyebrow">Panel de vendedor</span>
+                    <h1>Nuevo producto</h1>
+                    <p>Completa los datos y publícalo en el catálogo.</p>
+                </div>
+            </div>
+            <section class="form-card glass" aria-label="Formulario de nuevo producto">
+                <form method="POST" action="crear.php" enctype="multipart/form-data">
+                    <div class="form-section">
+                        <div class="form-section__head">
+                            <h2><?= tl_icon('text') ?> Información</h2>
+                            <p>Nombre y descripción que verán los compradores.</p>
+                        </div>
+                        <div class="form-section__body">
+                            <div class="field">
+                                <label class="field__label" for="p-nombre">Nombre</label>
+                                <div class="input-wrap">
+                                    <?= tl_icon('tag') ?>
+                                    <input id="p-nombre" type="text" name="nombre" maxlength="150" value="<?= htmlspecialchars($nombre) ?>" required>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label class="field__label" for="p-descripcion">Descripción</label>
+                                <textarea id="p-descripcion" name="descripcion" rows="4" cols="50"><?= htmlspecialchars($descripcion) ?></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section__head">
+                            <h2><?= tl_icon('coins') ?> Precio e inventario</h2>
+                            <p>El precio en pesos y las unidades disponibles.</p>
+                        </div>
+                        <div class="form-section__body">
+                            <div class="field-row">
+                                <div class="field">
+                                    <label class="field__label" for="p-precio">Precio</label>
+                                    <div class="input-wrap">
+                                        <?= tl_icon('coins') ?>
+                                        <input id="p-precio" type="number" name="precio" step="0.01" min="0.01" value="<?= htmlspecialchars($precio) ?>" required>
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label class="field__label" for="p-stock">Stock</label>
+                                    <div class="input-wrap">
+                                        <?= tl_icon('layers') ?>
+                                        <input id="p-stock" type="number" name="stock" step="1" min="0" value="<?= htmlspecialchars($stock) ?>" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section__head">
+                            <h2><?= tl_icon('image') ?> Imagen</h2>
+                            <p>JPG, PNG o WEBP, máx. 2 MB.</p>
+                        </div>
+                        <div class="form-section__body">
+                            <div class="upload">
+                                <div class="upload__thumb">
+                                    <img id="p-preview" alt="" hidden>
+                                    <span id="p-placeholder"><?= tl_icon('image') ?></span>
+                                </div>
+                                <div class="upload__body">
+                                    <label class="field__label" for="p-imagen">Imagen (JPG, PNG o WEBP, máx. 2 MB)</label>
+                                    <input id="p-imagen" type="file" name="imagen" accept="image/jpeg,image/png,image/webp" data-preview="p-preview" data-preview-placeholder="p-placeholder" data-preview-name="p-preview-name">
+                                    <p class="upload__name" id="p-preview-name" hidden></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <a class="btn btn-secondary" href="index.php">Cancelar</a>
+                        <button class="btn btn-primary btn-glow" type="submit"><?= tl_icon('check') ?> Guardar</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
     <?php require __DIR__ . '/../../src/partials/footer.php'; ?>
 </body>
 </html>
