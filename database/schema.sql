@@ -39,7 +39,7 @@ CREATE TABLE detalle_factura (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO usuarios (nombre, email, password_hash, rol) VALUES
-('Admin Lab', 'admin@tienda.test', '$2y$10$S.W5W1.h9Z2.X6.G.r8.L.9.9.9.9.9.9.9.9.9.9.9.9.9.9.', 'administrador'),
-('Vendedor 1', 'vendedor@tienda.test', '$2y$10$T.X6X2.i0A3.Y7.H.s9.M.0.0.0.0.0.0.0.0.0.0.0.0.0.0.', 'vendedor'),
-('Comprador A', 'compradora@tienda.test', '$2y$10$U.Y7Y3.j1B4.Z8.I.t0.N.1.1.1.1.1.1.1.1.1.1.1.1.1.1.', 'comprador'),
-('Comprador B', 'compradorb@tienda.test', '$2y$10$V.Z8Z4.k2C5.A9.J.u1.O.2.2.2.2.2.2.2.2.2.2.2.2.2.2.', 'comprador');
+('Admin Lab', 'admin@tienda.test', '$2y$12$s/CQGhMoFo.f5N/QIVgf.u4398Od/9gh/rXR27GemaDXD9003Z4rK', 'administrador'),
+('Vendedor 1', 'vendedor@tienda.test', '$2y$12$PeqfudZ6IEQzD.5RREP5W.Whahn078XJMUOHQtzh.iwzaRQG05ijq', 'vendedor'),
+('Comprador A', 'compradora@tienda.test', '$2y$12$Gv.zrfu9kRqvYtuhraPSweiHwML68wLTslNAU0DLj1NyD/wXAKbcO', 'comprador'),
+('Comprador B', 'compradorb@tienda.test', '$2y$12$xrbfD2UKqwjZIB7Vx7nHeeHRhuQ8l9rcEuAXF5zhvz5o5OSa3beIe', 'comprador');
