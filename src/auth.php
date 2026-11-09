@@ -22,3 +22,15 @@ function logout() {
     header("Location: /login.php");
     exit;
 }
+
+function require_role(string ...$roles): void {
+    require_login();
+    if (!in_array($_SESSION['rol'] ?? null, $roles, true)) {
+        http_response_code(403);
+        exit("Acceso denegado: no tienes permiso para ver esta página.");
+    }
+}
+
+function current_user_id(): ?int {
+    return isset($_SESSION['usuario_id']) ? (int) $_SESSION['usuario_id'] : null;
+}
