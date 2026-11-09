@@ -37,9 +37,24 @@ Aplicación web de una tienda de productos ficticios desarrollada para la materi
 *(Pendiente de definición en la etapa de desarrollo de la base de datos y esquema SQL)*
 
 **Vulnerabilidades Implementadas**
-*(Pendiente de desarrollo de los módulos web)*
-* **Código:** Insecure Direct Object Reference (IDOR) en la consulta de facturas ficticias.
-* **Servidor:** Configuración incorrecta del Content-Type en recurso de prueba aislado.
+* **Código:** Insecure Direct Object Reference (IDOR) en la consulta de facturas ficticias. *(Implementada; detalle abajo)*
+* **Servidor:** Configuración incorrecta del Content-Type en recurso de prueba aislado. *(Pendiente)*
+
+***1. IDOR en la consulta de facturas (OWASP A01:2021 - Broken Access Control)***
+* **Ubicación:** `public/comprador/ver_factura.php`, consulta principal de la factura (marcada con el comentario `VULNERABILIDAD INTENCIONAL (IDOR)`).
+* **Cómo se introdujo:** la página recibe el número de factura por la URL (`ver_factura.php?id=X`) y la busca con `WHERE f.id = ?`. La consulta usa una sentencia preparada, por lo que no hay inyección SQL, pero omite la condición `AND f.comprador_id = ?`. El sistema comprueba que el usuario tenga el rol `comprador`, pero no que la factura le pertenezca. La página `mis_facturas.php` sí filtra por el usuario en sesión, por lo que la falla solo se ve al manipular el parámetro `id`.
+* **Cómo se explota:**
+  1. Iniciar sesión como `compradora@tienda.test`, agregar un producto al carrito y confirmar la compra. El sistema redirige al ticket de la nueva factura (por ejemplo, `id=1` en una base recién creada).
+  2. Cerrar sesión e iniciar sesión como `compradorb@tienda.test`.
+  3. Abrir `/comprador/ver_factura.php?id=1`. Se muestra la factura de Comprador A, aunque no aparece en "Mis compras" de Comprador B.
+  4. Como los ids son enteros consecutivos, basta con recorrer `id=1, 2, 3...` para enumerar todas las facturas del sistema.
+* **Impacto:** pérdida de confidencialidad. Cualquier comprador autenticado puede leer las facturas de los demás: nombre y correo electrónico del comprador, fecha, productos adquiridos, cantidades, precios y total. Esto permite recolectar correos para phishing y conocer los hábitos de compra de otros clientes. No permite modificar datos.
+* **Mitigación:** validar la propiedad del recurso en el servidor agregando la condición a la consulta, y responder 404 (no 403) cuando la factura no exista o pertenezca a otro usuario, para no revelar qué ids existen:
+  ```php
+  $comprador_id = current_user_id();
+  $stmt = $db->prepare("SELECT ... FROM facturas f JOIN usuarios u ON u.id = f.comprador_id WHERE f.id = ? AND f.comprador_id = ?");
+  $stmt->bind_param("ii", $id, $comprador_id);
+  ```
 
 **Flujo de Trabajo (GitFlow)**
 El desarrollo se rige bajo un flujo de trabajo de GitFlow con las siguientes reglas:
