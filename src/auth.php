@@ -14,6 +14,23 @@ function require_login() {
         header("Location: /login.php");
         exit;
     }
+
+    // Revalidar en cada petición: el admin pudo desactivar al usuario o cambiarle el rol
+    require_once __DIR__ . '/db.php';
+    $db = get_db_connection();
+    $usuario_id = (int) $_SESSION['usuario_id'];
+
+    $stmt = $db->prepare("SELECT rol, activo FROM usuarios WHERE id = ?");
+    $stmt->bind_param("i", $usuario_id);
+    $stmt->execute();
+    $usuario = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    if (!$usuario || (int) $usuario['activo'] === 0) {
+        logout();
+    }
+
+    $_SESSION['rol'] = $usuario['rol'];
 }
 
 function logout() {
