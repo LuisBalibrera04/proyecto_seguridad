@@ -108,75 +108,90 @@ $stmt->close();
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mi carrito - Tienda Lab</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h2>Mi carrito</h2>
-    <p>
-        <a href="index.php">Seguir comprando</a>
-        | <a href="mis_facturas.php">Mis compras</a>
-        | <a href="/">Catálogo</a>
-        | <a href="/logout.php">Cerrar sesión</a>
-    </p>
-    <?php if ($flash): ?>
-        <p style="color: <?= $flash['tipo'] === 'ok' ? 'green' : 'red' ?>;"><strong><?= htmlspecialchars($flash['msg']) ?></strong></p>
-    <?php endif; ?>
-    <?php if ($retirados): ?>
-        <p style="color: red;"><strong>Se quitaron del carrito productos que ya no están disponibles.</strong></p>
-    <?php endif; ?>
+    <?php require __DIR__ . '/../../src/partials/header.php'; ?>
+    <main class="container">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Comprador</span>
+                <h1>Mi carrito</h1>
+            </div>
+        </div>
+        <nav class="subnav" aria-label="Comprador">
+            <a href="index.php">Seguir comprando</a>
+            <a href="mis_facturas.php">Mis compras</a>
+        </nav>
+        <?php if ($flash): ?>
+            <p class="alert <?= $flash['tipo'] === 'ok' ? 'alert-ok' : 'alert-error' ?>" role="status"><?= htmlspecialchars($flash['msg']) ?></p>
+        <?php endif; ?>
+        <?php if ($retirados): ?>
+            <p class="alert alert-error">Se quitaron del carrito productos que ya no están disponibles.</p>
+        <?php endif; ?>
 
-    <?php if (empty($items)): ?>
-        <p>Tu carrito está vacío.</p>
-    <?php else: ?>
-        <table border="1" cellpadding="5">
-            <tr>
-                <th>Producto</th>
-                <th>Precio</th>
-                <th>Cantidad</th>
-                <th>Subtotal</th>
-                <th></th>
-            </tr>
-            <?php foreach ($items as $item): ?>
-                <tr>
-                    <td>
-                        <?= htmlspecialchars($item['nombre']) ?>
-                        <?php if ($item['cantidad'] > $item['stock']): ?>
-                            <br><strong style="color: red;">Stock insuficiente (disponibles: <?= htmlspecialchars((string) $item['stock']) ?>)</strong>
-                        <?php endif; ?>
-                    </td>
-                    <td>$<?= htmlspecialchars(number_format($item['precio'], 2)) ?></td>
-                    <td>
-                        <form method="POST" action="carrito.php">
-                            <input type="hidden" name="accion" value="actualizar">
-                            <input type="hidden" name="producto_id" value="<?= htmlspecialchars((string) $item['id']) ?>">
-                            <input type="number" name="cantidad" value="<?= htmlspecialchars((string) $item['cantidad']) ?>" min="1" max="<?= htmlspecialchars((string) $item['stock']) ?>" required>
-                            <button type="submit">Actualizar</button>
-                        </form>
-                    </td>
-                    <td>$<?= htmlspecialchars(number_format($item['subtotal'], 2)) ?></td>
-                    <td>
-                        <form method="POST" action="carrito.php">
-                            <input type="hidden" name="accion" value="quitar">
-                            <input type="hidden" name="producto_id" value="<?= htmlspecialchars((string) $item['id']) ?>">
-                            <button type="submit">Quitar</button>
-                        </form>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            <tr>
-                <td colspan="3"><strong>Total</strong></td>
-                <td colspan="2"><strong>$<?= htmlspecialchars(number_format($total_centavos / 100, 2)) ?></strong></td>
-            </tr>
-        </table>
-        <br>
-        <form method="POST" action="carrito.php" onsubmit="return confirm('¿Vaciar el carrito?');">
-            <input type="hidden" name="accion" value="vaciar">
-            <button type="submit">Vaciar carrito</button>
-        </form>
-        <br>
-        <form method="POST" action="checkout.php">
-            <button type="submit">Confirmar compra</button>
-        </form>
-    <?php endif; ?>
+        <?php if (empty($items)): ?>
+            <p class="empty">Tu carrito está vacío.</p>
+        <?php else: ?>
+            <div class="table-wrap">
+                <table class="table table--stack">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th class="num">Precio</th>
+                            <th>Cantidad</th>
+                            <th class="num">Subtotal</th>
+                            <th><span class="visually-hidden">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($items as $item): ?>
+                            <tr>
+                                <td data-label="Producto">
+                                    <?= htmlspecialchars($item['nombre']) ?>
+                                    <?php if ($item['cantidad'] > $item['stock']): ?>
+                                        <br><span class="text-danger">Stock insuficiente (disponibles: <?= htmlspecialchars((string) $item['stock']) ?>)</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="num" data-label="Precio">$<?= htmlspecialchars(number_format($item['precio'], 2)) ?></td>
+                                <td data-label="Cantidad">
+                                    <form class="qty-form" method="POST" action="carrito.php">
+                                        <input type="hidden" name="accion" value="actualizar">
+                                        <input type="hidden" name="producto_id" value="<?= htmlspecialchars((string) $item['id']) ?>">
+                                        <input type="number" name="cantidad" value="<?= htmlspecialchars((string) $item['cantidad']) ?>" min="1" max="<?= htmlspecialchars((string) $item['stock']) ?>" aria-label="Cantidad de <?= htmlspecialchars($item['nombre']) ?>" required>
+                                        <button class="btn btn-secondary btn-sm" type="submit">Actualizar</button>
+                                    </form>
+                                </td>
+                                <td class="num" data-label="Subtotal">$<?= htmlspecialchars(number_format($item['subtotal'], 2)) ?></td>
+                                <td>
+                                    <form method="POST" action="carrito.php">
+                                        <input type="hidden" name="accion" value="quitar">
+                                        <input type="hidden" name="producto_id" value="<?= htmlspecialchars((string) $item['id']) ?>">
+                                        <button class="btn btn-danger btn-sm" type="submit">Quitar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        <tr class="total-row">
+                            <td colspan="3"><strong>Total</strong></td>
+                            <td class="num" colspan="2"><strong>$<?= htmlspecialchars(number_format($total_centavos / 100, 2)) ?></strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="cart-actions">
+                <form method="POST" action="carrito.php" onsubmit="return confirm('¿Vaciar el carrito?');">
+                    <input type="hidden" name="accion" value="vaciar">
+                    <button class="btn btn-danger" type="submit">Vaciar carrito</button>
+                </form>
+                <form method="POST" action="checkout.php">
+                    <button class="btn btn-primary" type="submit">Confirmar compra</button>
+                </form>
+            </div>
+        <?php endif; ?>
+    </main>
+    <?php require __DIR__ . '/../../src/partials/footer.php'; ?>
 </body>
 </html>

@@ -20,40 +20,59 @@ $stmt->close();
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Comprar - Tienda Lab</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h2>Productos disponibles</h2>
-    <p>
-        <a href="carrito.php">Mi carrito (<?= htmlspecialchars((string) $en_carrito) ?>)</a>
-        | <a href="mis_facturas.php">Mis compras</a>
-        | <a href="/">Catálogo</a>
-        | <a href="/logout.php">Cerrar sesión</a>
-    </p>
-    <?php if ($flash): ?>
-        <p style="color: <?= $flash['tipo'] === 'ok' ? 'green' : 'red' ?>;"><strong><?= htmlspecialchars($flash['msg']) ?></strong></p>
-    <?php endif; ?>
+    <?php require __DIR__ . '/../../src/partials/header.php'; ?>
+    <main class="container">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Comprador</span>
+                <h1>Productos disponibles</h1>
+            </div>
+        </div>
+        <nav class="subnav" aria-label="Comprador">
+            <a href="carrito.php">Mi carrito (<?= htmlspecialchars((string) $en_carrito) ?>)</a>
+            <a href="mis_facturas.php">Mis compras</a>
+        </nav>
+        <?php if ($flash): ?>
+            <p class="alert <?= $flash['tipo'] === 'ok' ? 'alert-ok' : 'alert-error' ?>" role="status"><?= htmlspecialchars($flash['msg']) ?></p>
+        <?php endif; ?>
 
-    <?php if (empty($productos)): ?>
-        <p>No hay productos disponibles.</p>
-    <?php else: ?>
-        <?php foreach ($productos as $p): ?>
-            <article>
-                <?php if (!empty($p['imagen'])): ?>
-                    <img src="/uploads/<?= htmlspecialchars(rawurlencode($p['imagen'])) ?>" alt="<?= htmlspecialchars($p['nombre']) ?>" width="150">
-                <?php endif; ?>
-                <h3><?= htmlspecialchars($p['nombre']) ?></h3>
-                <p><?= htmlspecialchars($p['descripcion'] ?? '') ?></p>
-                <p>Precio: $<?= htmlspecialchars(number_format((float) $p['precio'], 2)) ?> | Disponibles: <?= htmlspecialchars((string) $p['stock']) ?></p>
-                <form method="POST" action="carrito.php">
-                    <input type="hidden" name="accion" value="agregar">
-                    <input type="hidden" name="producto_id" value="<?= htmlspecialchars((string) $p['id']) ?>">
-                    <label>Cantidad: <input type="number" name="cantidad" value="1" min="1" max="<?= htmlspecialchars((string) $p['stock']) ?>" required></label>
-                    <button type="submit">Agregar al carrito</button>
-                </form>
-            </article>
-            <hr>
-        <?php endforeach; ?>
-    <?php endif; ?>
+        <?php if (empty($productos)): ?>
+            <p class="empty">No hay productos disponibles.</p>
+        <?php else: ?>
+            <div class="product-grid">
+                <?php foreach ($productos as $p): ?>
+                    <article class="card">
+                        <div class="card__media">
+                            <?php if (!empty($p['imagen'])): ?>
+                                <img src="/uploads/<?= htmlspecialchars(rawurlencode($p['imagen'])) ?>" alt="<?= htmlspecialchars($p['nombre']) ?>" width="150">
+                            <?php else: ?>
+                                <span class="card__placeholder" aria-hidden="true"></span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="card__body">
+                            <h2 class="card__title"><?= htmlspecialchars($p['nombre']) ?></h2>
+                            <p class="card__desc"><?= htmlspecialchars($p['descripcion'] ?? '') ?></p>
+                            <p class="card__meta">
+                                <span class="price">$<?= htmlspecialchars(number_format((float) $p['precio'], 2)) ?></span>
+                                <span class="stock">Disponibles: <?= htmlspecialchars((string) $p['stock']) ?></span>
+                            </p>
+                            <form class="card__actions" method="POST" action="carrito.php">
+                                <input type="hidden" name="accion" value="agregar">
+                                <input type="hidden" name="producto_id" value="<?= htmlspecialchars((string) $p['id']) ?>">
+                                <label class="card__qty">Cantidad <input type="number" name="cantidad" value="1" min="1" max="<?= htmlspecialchars((string) $p['stock']) ?>" required></label>
+                                <button class="btn btn-primary" type="submit">Agregar al carrito</button>
+                            </form>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </main>
+    <?php require __DIR__ . '/../../src/partials/footer.php'; ?>
 </body>
 </html>

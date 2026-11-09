@@ -28,52 +28,69 @@ $stmt->close();
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Usuarios - Administración - Tienda Lab</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h2>Usuarios</h2>
-    <p>
-        <a href="index.php">Panel</a>
-        | <a href="productos.php">Productos</a>
-        | <a href="/">Catálogo</a>
-        | <a href="/logout.php">Cerrar sesión</a>
-    </p>
-    <?php if ($ok): ?>
-        <p style="color: green;"><strong><?= htmlspecialchars($ok) ?></strong></p>
-    <?php endif; ?>
-    <?php if ($error): ?>
-        <p style="color: red;"><strong><?= htmlspecialchars($error) ?></strong></p>
-    <?php endif; ?>
-    <p><a href="usuarios_crear.php">Nuevo usuario</a></p>
+    <?php require __DIR__ . '/../../src/partials/header.php'; ?>
+    <main class="container">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Administración</span>
+                <h1>Usuarios</h1>
+            </div>
+            <a class="btn btn-primary" href="usuarios_crear.php">Nuevo usuario</a>
+        </div>
+        <nav class="subnav" aria-label="Administración">
+            <a href="index.php">Panel</a>
+            <a href="productos.php">Productos</a>
+        </nav>
+        <?php if ($ok): ?>
+            <p class="alert alert-ok" role="status"><?= htmlspecialchars($ok) ?></p>
+        <?php endif; ?>
+        <?php if ($error): ?>
+            <p class="alert alert-error" role="alert"><?= htmlspecialchars($error) ?></p>
+        <?php endif; ?>
 
-    <table border="1" cellpadding="5">
-        <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Email</th>
-            <th>Rol</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-        </tr>
-        <?php foreach ($usuarios as $u): ?>
-            <tr>
-                <td><?= htmlspecialchars((string) $u['id']) ?></td>
-                <td><?= htmlspecialchars($u['nombre']) ?><?= (int) $u['id'] === $yo ? ' (tú)' : '' ?></td>
-                <td><?= htmlspecialchars($u['email']) ?></td>
-                <td><?= htmlspecialchars($u['rol']) ?></td>
-                <td><?= $u['activo'] ? 'Activo' : 'Inactivo' ?></td>
-                <td>
-                    <a href="usuarios_editar.php?id=<?= htmlspecialchars((string) $u['id']) ?>">Editar</a>
-                    <?php if ((int) $u['id'] !== $yo): ?>
-                        <form method="POST" action="usuarios_estado.php">
-                            <input type="hidden" name="id" value="<?= htmlspecialchars((string) $u['id']) ?>">
-                            <input type="hidden" name="activo" value="<?= $u['activo'] ? '0' : '1' ?>">
-                            <button type="submit"><?= $u['activo'] ? 'Desactivar' : 'Activar' ?></button>
-                        </form>
-                    <?php endif; ?>
-                </td>
-            </tr>
-        <?php endforeach; ?>
-    </table>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($usuarios as $u): ?>
+                        <tr>
+                            <td><?= htmlspecialchars((string) $u['id']) ?></td>
+                            <td><?= htmlspecialchars($u['nombre']) ?><?= (int) $u['id'] === $yo ? ' (tú)' : '' ?></td>
+                            <td><?= htmlspecialchars($u['email']) ?></td>
+                            <td><span class="badge badge-role"><?= htmlspecialchars($u['rol']) ?></span></td>
+                            <td><span class="badge <?= $u['activo'] ? 'badge-ok' : 'badge-off' ?>"><?= $u['activo'] ? 'Activo' : 'Inactivo' ?></span></td>
+                            <td>
+                                <div class="actions">
+                                    <a class="btn btn-secondary btn-sm" href="usuarios_editar.php?id=<?= htmlspecialchars((string) $u['id']) ?>">Editar</a>
+                                    <?php if ((int) $u['id'] !== $yo): ?>
+                                        <form method="POST" action="usuarios_estado.php">
+                                            <input type="hidden" name="id" value="<?= htmlspecialchars((string) $u['id']) ?>">
+                                            <input type="hidden" name="activo" value="<?= $u['activo'] ? '0' : '1' ?>">
+                                            <button class="btn btn-sm <?= $u['activo'] ? 'btn-danger' : 'btn-primary' ?>" type="submit"><?= $u['activo'] ? 'Desactivar' : 'Activar' ?></button>
+                                        </form>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <?php require __DIR__ . '/../../src/partials/footer.php'; ?>
 </body>
 </html>

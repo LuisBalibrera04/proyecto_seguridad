@@ -43,21 +43,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login - Tienda Lab</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h2>Iniciar Sesión</h2>
-    <?php if (isset($_GET['registrado'])): ?>
-        <p style="color: green;"><strong>Cuenta creada. Ya puedes iniciar sesión.</strong></p>
-    <?php endif; ?>
-    <?php if ($error): ?>
-        <p style="color: red;"><strong><?= htmlspecialchars($error) ?></strong></p>
-    <?php endif; ?>
-    <form method="POST" action="/login.php">
-        <label>Email: <input type="email" name="email" required></label><br><br>
-        <label>Contraseña: <input type="password" name="password" required></label><br><br>
-        <button type="submit">Entrar</button>
-    </form>
-    <p>¿No tienes cuenta? <a href="/register.php">Regístrate</a></p>
+    <?php require __DIR__ . '/../src/partials/header.php'; ?>
+    <main class="container container--narrow">
+        <section class="panel">
+            <span class="eyebrow">Acceso</span>
+            <h1>Iniciar Sesión</h1>
+            <?php if (isset($_GET['registrado'])): ?>
+                <p class="alert alert-ok">Cuenta creada. Ya puedes iniciar sesión.</p>
+            <?php endif; ?>
+            <?php if ($error): ?>
+                <p class="alert alert-error" role="alert"><?= htmlspecialchars($error) ?></p>
+            <?php endif; ?>
+            <form class="form" method="POST" action="/login.php">
+                <label>Email <input type="email" name="email" autocomplete="email" required></label>
+                <label>Contraseña <input type="password" name="password" autocomplete="current-password" required></label>
+                <button class="btn btn-primary btn-block" type="submit">Entrar</button>
+            </form>
+            <p class="form-footer">¿No tienes cuenta? <a href="/register.php">Regístrate</a></p>
+        </section>
+    </main>
+    <?php require __DIR__ . '/../src/partials/footer.php'; ?>
 </body>
 </html>

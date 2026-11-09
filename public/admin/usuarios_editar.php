@@ -107,35 +107,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Editar usuario - Administración - Tienda Lab</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h2>Editar usuario #<?= htmlspecialchars((string) $id) ?></h2>
-    <p>
-        <a href="usuarios.php">Usuarios</a>
-        | <a href="index.php">Panel</a>
-        | <a href="/">Catálogo</a>
-        | <a href="/logout.php">Cerrar sesión</a>
-    </p>
-    <?php if ($error): ?>
-        <p style="color: red;"><strong><?= htmlspecialchars($error) ?></strong></p>
-    <?php endif; ?>
-    <?php if ($es_propio): ?>
-        <p>Estás editando tu propia cuenta: no puedes cambiar tu rol ni desactivarte.</p>
-    <?php endif; ?>
-    <form method="POST" action="usuarios_editar.php?id=<?= htmlspecialchars((string) $id) ?>">
-        <label>Nombre: <input type="text" name="nombre" maxlength="100" value="<?= htmlspecialchars($nombre) ?>" required></label><br><br>
-        <label>Email: <input type="email" name="email" maxlength="150" value="<?= htmlspecialchars($email) ?>" required></label><br><br>
-        <label>Rol:
-            <select name="rol" required>
-                <?php foreach ($roles as $r): ?>
-                    <option value="<?= htmlspecialchars($r) ?>"<?= $r === $rol ? ' selected' : '' ?>><?= htmlspecialchars($r) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </label><br><br>
-        <label><input type="checkbox" name="activo" value="1"<?= $activo ? ' checked' : '' ?>> Activo</label><br><br>
-        <label>Nueva contraseña (déjala vacía para no cambiarla): <input type="password" name="password" minlength="8" autocomplete="new-password"></label><br><br>
-        <button type="submit">Guardar cambios</button>
-    </form>
+    <?php require __DIR__ . '/../../src/partials/header.php'; ?>
+    <main class="container container--form">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Administración</span>
+                <h1>Editar usuario #<?= htmlspecialchars((string) $id) ?></h1>
+            </div>
+        </div>
+        <nav class="subnav" aria-label="Administración">
+            <a href="usuarios.php">Usuarios</a>
+            <a href="index.php">Panel</a>
+        </nav>
+        <section class="panel">
+            <?php if ($error): ?>
+                <p class="alert alert-error" role="alert"><?= htmlspecialchars($error) ?></p>
+            <?php endif; ?>
+            <?php if ($es_propio): ?>
+                <p class="alert alert-info">Estás editando tu propia cuenta: no puedes cambiar tu rol ni desactivarte.</p>
+            <?php endif; ?>
+            <form class="form" method="POST" action="usuarios_editar.php?id=<?= htmlspecialchars((string) $id) ?>">
+                <label>Nombre <input type="text" name="nombre" maxlength="100" value="<?= htmlspecialchars($nombre) ?>" required></label>
+                <label>Email <input type="email" name="email" maxlength="150" value="<?= htmlspecialchars($email) ?>" required></label>
+                <label>Rol
+                    <select name="rol" required>
+                        <?php foreach ($roles as $r): ?>
+                            <option value="<?= htmlspecialchars($r) ?>"<?= $r === $rol ? ' selected' : '' ?>><?= htmlspecialchars($r) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label class="check"><input type="checkbox" name="activo" value="1"<?= $activo ? ' checked' : '' ?>> Activo</label>
+                <label>Nueva contraseña <span class="hint">Déjala vacía para no cambiarla.</span> <input type="password" name="password" minlength="8" autocomplete="new-password"></label>
+                <button class="btn btn-primary" type="submit">Guardar cambios</button>
+            </form>
+        </section>
+    </main>
+    <?php require __DIR__ . '/../../src/partials/footer.php'; ?>
 </body>
 </html>

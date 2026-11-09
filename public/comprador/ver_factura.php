@@ -33,40 +33,58 @@ $stmt->close();
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Factura #<?= htmlspecialchars((string) $factura['id']) ?> - Tienda Lab</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h2>Factura #<?= htmlspecialchars((string) $factura['id']) ?></h2>
-    <p>
-        <a href="mis_facturas.php">Mis compras</a>
-        | <a href="index.php">Seguir comprando</a>
-        | <a href="/">Catálogo</a>
-        | <a href="/logout.php">Cerrar sesión</a>
-    </p>
-    <p>
-        <strong>Fecha:</strong> <?= htmlspecialchars($factura['fecha']) ?><br>
-        <strong>Comprador:</strong> <?= htmlspecialchars($factura['nombre']) ?><br>
-        <strong>Email:</strong> <?= htmlspecialchars($factura['email']) ?>
-    </p>
-    <table border="1" cellpadding="5">
-        <tr>
-            <th>Producto</th>
-            <th>Cantidad</th>
-            <th>Precio unitario</th>
-            <th>Subtotal</th>
-        </tr>
-        <?php foreach ($detalle as $d): ?>
-            <tr>
-                <td><?= htmlspecialchars($d['nombre']) ?></td>
-                <td><?= htmlspecialchars((string) $d['cantidad']) ?></td>
-                <td>$<?= htmlspecialchars(number_format((float) $d['precio_unitario'], 2)) ?></td>
-                <td>$<?= htmlspecialchars(number_format((int) $d['cantidad'] * (float) $d['precio_unitario'], 2)) ?></td>
-            </tr>
-        <?php endforeach; ?>
-        <tr>
-            <td colspan="3"><strong>Total</strong></td>
-            <td><strong>$<?= htmlspecialchars(number_format((float) $factura['total'], 2)) ?></strong></td>
-        </tr>
-    </table>
+    <?php require __DIR__ . '/../../src/partials/header.php'; ?>
+    <main class="container">
+        <nav class="subnav" aria-label="Comprador">
+            <a href="mis_facturas.php">Mis compras</a>
+            <a href="index.php">Seguir comprando</a>
+        </nav>
+        <section class="ticket">
+            <div class="ticket__head">
+                <strong>Tienda Lab</strong>
+                <span>Electrónica y componentes</span>
+                <h1>Factura #<?= htmlspecialchars((string) $factura['id']) ?></h1>
+            </div>
+            <dl class="ticket__meta">
+                <dt>Fecha</dt>
+                <dd><?= htmlspecialchars($factura['fecha']) ?></dd>
+                <dt>Comprador</dt>
+                <dd><?= htmlspecialchars($factura['nombre']) ?></dd>
+                <dt>Email</dt>
+                <dd><?= htmlspecialchars($factura['email']) ?></dd>
+            </dl>
+            <table class="ticket-table">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th class="num">Cant.</th>
+                        <th class="num">P. unit.</th>
+                        <th class="num">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($detalle as $d): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($d['nombre']) ?></td>
+                            <td class="num"><?= htmlspecialchars((string) $d['cantidad']) ?></td>
+                            <td class="num">$<?= htmlspecialchars(number_format((float) $d['precio_unitario'], 2)) ?></td>
+                            <td class="num">$<?= htmlspecialchars(number_format((int) $d['cantidad'] * (float) $d['precio_unitario'], 2)) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    <tr class="total-row">
+                        <td colspan="3"><strong>Total</strong></td>
+                        <td class="num"><strong>$<?= htmlspecialchars(number_format((float) $factura['total'], 2)) ?></strong></td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="ticket__foot">*** Gracias por su compra ***</p>
+        </section>
+    </main>
+    <?php require __DIR__ . '/../../src/partials/footer.php'; ?>
 </body>
 </html>

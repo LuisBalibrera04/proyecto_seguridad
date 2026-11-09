@@ -92,37 +92,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Nuevo producto - Administración - Tienda Lab</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h2>Nuevo producto</h2>
-    <p>
-        <a href="productos.php">Productos</a>
-        | <a href="index.php">Panel</a>
-        | <a href="/">Catálogo</a>
-        | <a href="/logout.php">Cerrar sesión</a>
-    </p>
-    <?php if ($error): ?>
-        <p style="color: red;"><strong><?= htmlspecialchars($error) ?></strong></p>
-    <?php endif; ?>
-    <?php if (empty($vendedores)): ?>
-        <p>No hay vendedores activos. Crea o activa un usuario con rol vendedor primero.</p>
-    <?php endif; ?>
-    <form method="POST" action="productos_crear.php" enctype="multipart/form-data">
-        <label>Vendedor:
-            <select name="vendedor_id" required>
-                <option value="">-- Selecciona --</option>
-                <?php foreach ($vendedores as $v): ?>
-                    <option value="<?= htmlspecialchars((string) $v['id']) ?>"<?= (string) $v['id'] === $vendedor_id ? ' selected' : '' ?>><?= htmlspecialchars($v['nombre'] . ' (' . $v['email'] . ')') ?></option>
-                <?php endforeach; ?>
-            </select>
-        </label><br><br>
-        <label>Nombre: <input type="text" name="nombre" maxlength="150" value="<?= htmlspecialchars($nombre) ?>" required></label><br><br>
-        <label>Descripción:<br><textarea name="descripcion" rows="4" cols="50"><?= htmlspecialchars($descripcion) ?></textarea></label><br><br>
-        <label>Precio: <input type="number" name="precio" step="0.01" min="0.01" value="<?= htmlspecialchars($precio) ?>" required></label><br><br>
-        <label>Stock: <input type="number" name="stock" step="1" min="0" value="<?= htmlspecialchars($stock) ?>" required></label><br><br>
-        <label>Imagen (JPG, PNG o WEBP, máx. 2 MB): <input type="file" name="imagen" accept="image/jpeg,image/png,image/webp"></label><br><br>
-        <button type="submit">Guardar</button>
-    </form>
+    <?php require __DIR__ . '/../../src/partials/header.php'; ?>
+    <main class="container container--form">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Administración</span>
+                <h1>Nuevo producto</h1>
+            </div>
+        </div>
+        <nav class="subnav" aria-label="Administración">
+            <a href="productos.php">Productos</a>
+            <a href="index.php">Panel</a>
+        </nav>
+        <section class="panel">
+            <?php if ($error): ?>
+                <p class="alert alert-error" role="alert"><?= htmlspecialchars($error) ?></p>
+            <?php endif; ?>
+            <?php if (empty($vendedores)): ?>
+                <p class="alert alert-info">No hay vendedores activos. Crea o activa un usuario con rol vendedor primero.</p>
+            <?php endif; ?>
+            <form class="form" method="POST" action="productos_crear.php" enctype="multipart/form-data">
+                <label>Vendedor
+                    <select name="vendedor_id" required>
+                        <option value="">-- Selecciona --</option>
+                        <?php foreach ($vendedores as $v): ?>
+                            <option value="<?= htmlspecialchars((string) $v['id']) ?>"<?= (string) $v['id'] === $vendedor_id ? ' selected' : '' ?>><?= htmlspecialchars($v['nombre'] . ' (' . $v['email'] . ')') ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label>Nombre <input type="text" name="nombre" maxlength="150" value="<?= htmlspecialchars($nombre) ?>" required></label>
+                <label>Descripción <textarea name="descripcion" rows="4" cols="50"><?= htmlspecialchars($descripcion) ?></textarea></label>
+                <label>Precio <input type="number" name="precio" step="0.01" min="0.01" value="<?= htmlspecialchars($precio) ?>" required></label>
+                <label>Stock <input type="number" name="stock" step="1" min="0" value="<?= htmlspecialchars($stock) ?>" required></label>
+                <label>Imagen <span class="hint">JPG, PNG o WEBP, máx. 2 MB.</span> <input type="file" name="imagen" accept="image/jpeg,image/png,image/webp"></label>
+                <button class="btn btn-primary" type="submit">Guardar</button>
+            </form>
+        </section>
+    </main>
+    <?php require __DIR__ . '/../../src/partials/footer.php'; ?>
 </body>
 </html>

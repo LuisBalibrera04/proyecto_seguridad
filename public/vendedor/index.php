@@ -25,50 +25,65 @@ $stmt->close();
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Panel de vendedor - Tienda Lab</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h2>Mis productos</h2>
-    <p>
-        <a href="/">Catálogo</a>
-        | <a href="/logout.php">Cerrar sesión</a>
-    </p>
-    <?php if ($ok): ?>
-        <p style="color: green;"><strong><?= htmlspecialchars($ok) ?></strong></p>
-    <?php endif; ?>
-    <p><a href="crear.php">Nuevo producto</a></p>
+    <?php require __DIR__ . '/../../src/partials/header.php'; ?>
+    <main class="container">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Panel de vendedor</span>
+                <h1>Mis productos</h1>
+            </div>
+            <a class="btn btn-primary" href="crear.php">Nuevo producto</a>
+        </div>
+        <?php if ($ok): ?>
+            <p class="alert alert-ok" role="status"><?= htmlspecialchars($ok) ?></p>
+        <?php endif; ?>
 
-    <?php if (empty($productos)): ?>
-        <p>Aún no tienes productos registrados.</p>
-    <?php else: ?>
-        <table border="1" cellpadding="5">
-            <tr>
-                <th>Imagen</th>
-                <th>Nombre</th>
-                <th>Precio</th>
-                <th>Stock</th>
-                <th>Acciones</th>
-            </tr>
-            <?php foreach ($productos as $p): ?>
-                <tr>
-                    <td>
-                        <?php if (!empty($p['imagen'])): ?>
-                            <img src="/uploads/<?= htmlspecialchars(rawurlencode($p['imagen'])) ?>" alt="<?= htmlspecialchars($p['nombre']) ?>" width="80">
-                        <?php endif; ?>
-                    </td>
-                    <td><?= htmlspecialchars($p['nombre']) ?></td>
-                    <td>$<?= htmlspecialchars(number_format((float) $p['precio'], 2)) ?></td>
-                    <td><?= htmlspecialchars((string) $p['stock']) ?></td>
-                    <td>
-                        <a href="editar.php?id=<?= htmlspecialchars((string) $p['id']) ?>">Editar</a>
-                        <form method="POST" action="eliminar.php" onsubmit="return confirm('¿Seguro que deseas eliminar este producto?');">
-                            <input type="hidden" name="id" value="<?= htmlspecialchars((string) $p['id']) ?>">
-                            <button type="submit">Eliminar</button>
-                        </form>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </table>
-    <?php endif; ?>
+        <?php if (empty($productos)): ?>
+            <p class="empty">Aún no tienes productos registrados.</p>
+        <?php else: ?>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Imagen</th>
+                            <th>Nombre</th>
+                            <th class="num">Precio</th>
+                            <th class="num">Stock</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($productos as $p): ?>
+                            <tr>
+                                <td>
+                                    <?php if (!empty($p['imagen'])): ?>
+                                        <img src="/uploads/<?= htmlspecialchars(rawurlencode($p['imagen'])) ?>" alt="<?= htmlspecialchars($p['nombre']) ?>" width="80">
+                                    <?php endif; ?>
+                                </td>
+                                <td><?= htmlspecialchars($p['nombre']) ?></td>
+                                <td class="num">$<?= htmlspecialchars(number_format((float) $p['precio'], 2)) ?></td>
+                                <td class="num"><?= htmlspecialchars((string) $p['stock']) ?></td>
+                                <td>
+                                    <div class="actions">
+                                        <a class="btn btn-secondary btn-sm" href="editar.php?id=<?= htmlspecialchars((string) $p['id']) ?>">Editar</a>
+                                        <form method="POST" action="eliminar.php" onsubmit="return confirm('¿Seguro que deseas eliminar este producto?');">
+                                            <input type="hidden" name="id" value="<?= htmlspecialchars((string) $p['id']) ?>">
+                                            <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </main>
+    <?php require __DIR__ . '/../../src/partials/footer.php'; ?>
 </body>
 </html>

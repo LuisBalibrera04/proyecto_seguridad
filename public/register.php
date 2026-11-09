@@ -74,20 +74,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Registro - Tienda Lab</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h2>Crear Cuenta</h2>
-    <?php if ($error): ?>
-        <p style="color: red;"><strong><?= htmlspecialchars($error) ?></strong></p>
-    <?php endif; ?>
-    <form method="POST" action="/register.php">
-        <label>Nombre: <input type="text" name="nombre" maxlength="100" value="<?= htmlspecialchars($nombre) ?>" required></label><br><br>
-        <label>Email: <input type="email" name="email" maxlength="150" value="<?= htmlspecialchars($email) ?>" required></label><br><br>
-        <label>Contraseña: <input type="password" name="password" minlength="8" required></label><br><br>
-        <label>Confirmar contraseña: <input type="password" name="password_confirm" minlength="8" required></label><br><br>
-        <button type="submit">Registrarse</button>
-    </form>
-    <p>¿Ya tienes cuenta? <a href="/login.php">Inicia sesión</a></p>
+    <?php require __DIR__ . '/../src/partials/header.php'; ?>
+    <main class="container container--narrow">
+        <section class="panel">
+            <span class="eyebrow">Nueva cuenta</span>
+            <h1>Crear Cuenta</h1>
+            <?php if ($error): ?>
+                <p class="alert alert-error" role="alert"><?= htmlspecialchars($error) ?></p>
+            <?php endif; ?>
+            <form class="form" method="POST" action="/register.php">
+                <label>Nombre <input type="text" name="nombre" maxlength="100" value="<?= htmlspecialchars($nombre) ?>" autocomplete="name" required></label>
+                <label>Email <input type="email" name="email" maxlength="150" value="<?= htmlspecialchars($email) ?>" autocomplete="email" required></label>
+                <label>Contraseña <span class="hint">Mínimo 8 caracteres.</span> <input type="password" name="password" minlength="8" autocomplete="new-password" required></label>
+                <label>Confirmar contraseña <input type="password" name="password_confirm" minlength="8" autocomplete="new-password" required></label>
+                <button class="btn btn-primary btn-block" type="submit">Registrarse</button>
+            </form>
+            <p class="form-footer">¿Ya tienes cuenta? <a href="/login.php">Inicia sesión</a></p>
+        </section>
+    </main>
+    <?php require __DIR__ . '/../src/partials/footer.php'; ?>
 </body>
 </html>

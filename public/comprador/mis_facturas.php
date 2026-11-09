@@ -18,36 +18,51 @@ $stmt->close();
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mis compras - Tienda Lab</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h2>Mis compras</h2>
-    <p>
-        <a href="index.php">Seguir comprando</a>
-        | <a href="carrito.php">Mi carrito</a>
-        | <a href="/">Catálogo</a>
-        | <a href="/logout.php">Cerrar sesión</a>
-    </p>
+    <?php require __DIR__ . '/../../src/partials/header.php'; ?>
+    <main class="container">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Comprador</span>
+                <h1>Mis compras</h1>
+            </div>
+        </div>
+        <nav class="subnav" aria-label="Comprador">
+            <a href="index.php">Seguir comprando</a>
+            <a href="carrito.php">Mi carrito</a>
+        </nav>
 
-    <?php if (empty($facturas)): ?>
-        <p>Todavía no has realizado compras.</p>
-    <?php else: ?>
-        <table border="1" cellpadding="5">
-            <tr>
-                <th>Factura</th>
-                <th>Fecha</th>
-                <th>Total</th>
-                <th></th>
-            </tr>
-            <?php foreach ($facturas as $f): ?>
-                <tr>
-                    <td>#<?= htmlspecialchars((string) $f['id']) ?></td>
-                    <td><?= htmlspecialchars($f['fecha']) ?></td>
-                    <td>$<?= htmlspecialchars(number_format((float) $f['total'], 2)) ?></td>
-                    <td><a href="ver_factura.php?id=<?= htmlspecialchars((string) $f['id']) ?>">Ver ticket</a></td>
-                </tr>
-            <?php endforeach; ?>
-        </table>
-    <?php endif; ?>
+        <?php if (empty($facturas)): ?>
+            <p class="empty">Todavía no has realizado compras.</p>
+        <?php else: ?>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Factura</th>
+                            <th>Fecha</th>
+                            <th class="num">Total</th>
+                            <th><span class="visually-hidden">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($facturas as $f): ?>
+                            <tr>
+                                <td>#<?= htmlspecialchars((string) $f['id']) ?></td>
+                                <td><?= htmlspecialchars($f['fecha']) ?></td>
+                                <td class="num">$<?= htmlspecialchars(number_format((float) $f['total'], 2)) ?></td>
+                                <td><a class="btn btn-secondary btn-sm" href="ver_factura.php?id=<?= htmlspecialchars((string) $f['id']) ?>">Ver ticket</a></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </main>
+    <?php require __DIR__ . '/../../src/partials/footer.php'; ?>
 </body>
 </html>
