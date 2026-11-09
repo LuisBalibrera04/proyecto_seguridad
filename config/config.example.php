@@ -3,7 +3,8 @@
 return [
     'db' => [
         'host' => '127.0.0.1',
-        'port' => 3306,
+        // Puerto de MariaDB publicado por compose.yaml en el servidor Debian.
+        'port' => 3307,
         'user' => 'tienda_app',
         'pass' => 'CAMBIAR_EN_LOCAL',
         'name' => 'tienda_lab',

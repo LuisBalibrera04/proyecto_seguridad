@@ -10,11 +10,22 @@ Aplicación web de una tienda de productos ficticios desarrollada para la materi
 * **Administrador:** CRUD completo de productos y de usuarios registrados.
 
 **Arquitectura del Sistema**
-* **Infraestructura:** Máquina Virtual local con Debian 13 (instalación mínima sin entorno gráfico), operando bajo un adaptador de red Host-only aislado de internet.
+* **Infraestructura:** Máquina Virtual local con Debian 13 (instalación mínima sin entorno gráfico), con acceso al laboratorio mediante un adaptador Host-only. Preparar las descargas antes de la entrega y mantener el despliegue dentro de la red aislada indicada por el docente.
 * **Servidor Web:** Nginx.
 * **Backend:** PHP nativo ejecutado vía PHP-FPM 8.4 mediante socket Unix local. Se prescinde del uso de frameworks backend.
-* **Base de Datos:** MariaDB ejecutada de forma local en el mismo servidor, con acceso mediante el driver nativo `mysqli` (sin ORM).
+* **Base de Datos:** MariaDB 11.8 en un contenedor Docker dentro de la VM, con acceso mediante el driver nativo `mysqli` (sin ORM). PHP conecta a `127.0.0.1:3307`; el contenedor usa el puerto interno 3306.
+* **Persistencia y despliegue de la base:** Docker Compose (`compose.yaml`) y volumen `tienda-lab_mariadb_data`. Las claves se definen en `.env`, excluido de Git; PHP mantiene su configuración en `config/local.php`.
 * **Frontend:** HTML, CSS y JavaScript nativos, servidos estáticamente.
+
+```mermaid
+flowchart LR
+    navegador[Navegador del laboratorio] --> nginx
+    subgraph vm[VM Debian 13]
+        nginx[Nginx :80] --> php[PHP-FPM 8.4]
+        php -->|mysqli a 127.0.0.1:3307| db[Docker: MariaDB 11.8 :3306]
+        db --> datos[Volumen mariadb_data]
+    end
+```
 
 **Estructura de Carpetas**
 * `public/`: Única raíz accesible vía web. Contiene index.php, login, assets y los directorios de vistas por rol.
@@ -23,15 +34,21 @@ Aplicación web de una tienda de productos ficticios desarrollada para la materi
 * `config/`: Archivos de configuración locales con credenciales (excluidos del repositorio mediante .gitignore).
 * `deploy/`: Configuraciones del servidor (bloques de Nginx) y scripts de instalación.
 * `docs/`: Documentación técnica y evidencias de vulnerabilidades para el playbook.
+* `compose.yaml`: Servicio MariaDB, puerto local, volumen y comprobación de disponibilidad.
+* `.env.example`: Plantilla de las claves de la base en Docker.
 
 **Guía de Instalación y Despliegue**
 1. **Creación de la VM:** Configurar Oracle VirtualBox con Linux/Debian 64-bit, asignando 4048 MB de RAM, 3 vCPU y 30 GB de disco de almacenamiento VDI.
 2. **Instalación Base:** Instalar Debian netinst omitiendo el entorno de escritorio, seleccionando únicamente *SSH server* y *standard system utilities*.
 3. **Red:** Configurar el adaptador de red de VirtualBox en modo "Solo anfitrión" (Host-only) con el servidor DHCP habilitado en el segmento `192.168.56.x`.
-4. **Dependencias:** Ejecutar la instalación de servicios con `sudo apt update && sudo apt install nginx mariadb-server mariadb-client php-fpm php-mysql php-cli git curl unzip ca-certificates openssh-server`.
-5. **Servicios:** Habilitar los demonios en systemd con `sudo systemctl enable --now nginx php8.4-fpm mariadb ssh`.
-6. **Despliegue del Repositorio:** Descargar el código fuente del proyecto y ubicarlo en `/var/www/tienda-lab`. Asignar permisos básicos mediante `sudo chown -R debian:www-data /var/www/tienda-lab`.
-7. **Configuración Web:** Enlazar el archivo `deploy/tienda-lab.conf` hacia `/etc/nginx/sites-available/` y `/etc/nginx/sites-enabled/`, y recargar la configuración con `sudo systemctl reload nginx`.
+4. **Dependencias:** Ejecutar `sudo apt update && sudo apt install nginx mariadb-client php-fpm php-mysql php-mbstring php-cli git curl unzip ca-certificates openssh-server`. La extensión `mbstring` se usa en la validación de productos y usuarios. En una instalación nueva, el servidor MariaDB lo proporciona Docker. Preparar previamente las dependencias y la imagen para trabajar en la red aislada del laboratorio.
+5. **Servicios:** Habilitar los servicios de Debian con `sudo systemctl enable --now nginx php8.4-fpm ssh`.
+6. **Despliegue del Repositorio:** Copiar el código de la rama que contiene Docker a `/var/www/tienda-lab`. Durante este desarrollo se utiliza `feature/docker-conf`; `main` debe recibir la entrega mediante el flujo de integración del equipo. Asignar permisos básicos con `sudo chown -R debian:www-data /var/www/tienda-lab`.
+7. **Base en Docker:** Seguir la [guía de instalación, migración, verificación y recuperación](docs/docker-mariadb.md). Para el servidor existente usar la ruta de migración, que respalda `tienda_lab`, compara las cuatro tablas y cambia la conexión de PHP. Para una VM nueva usar la sección de instalación nueva, con `database/schema.sql` y `database/seed_productos.sql`. La guía incluye los comandos exactos de instalación de Docker Engine y Compose en Debian 13.
+8. **Configuración Web:** Copiar `deploy/tienda-lab.conf` a `/etc/nginx/sites-available/tienda-lab.conf`, enlazarlo en `/etc/nginx/sites-enabled/`, deshabilitar el sitio `default` que también declare `default_server`, ejecutar `sudo nginx -t` y recargar con `sudo systemctl reload nginx`.
+9. **Comprobación:** Verificar login, catálogo y generación de facturas; reiniciar el contenedor y confirmar que los datos persisten. No usar `docker compose down -v`, porque elimina el volumen de la base.
+
+**Migración desde el servidor actual:** el puerto 3307 permite preparar Docker mientras MariaDB de Debian continúa en 3306. Por decisión del usuario, el motor original permanece encendido durante y después del cambio para facilitar la recuperación; los datos nuevos de Docker no se replican a él automáticamente. Los archivos SQL de ejemplo se importan solo en una instalación nueva. `.env` y `config/local.php` deben contener la misma clave de `tienda_app`; usan formatos diferentes y no se cargan entre sí.
 
 **Usuarios y Credenciales de Prueba**
 *(Pendiente de definición en la etapa de desarrollo de la base de datos y esquema SQL)*

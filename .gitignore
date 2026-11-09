@@ -10,6 +10,8 @@ config/local.php
 # Volcados y registros
 *.sql.gz
 *.log
+backups/
+mariadb-*.tar
 
 # Archivos de entorno y temporales del sistema
 .env
