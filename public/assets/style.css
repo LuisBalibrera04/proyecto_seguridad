@@ -1,0 +1,511 @@
+/* ==========================================================================
+   TECHSTORE - ORGANIC TECH RETAIL DESIGN SYSTEM (PURE CSS)
+   Implementación no intrusiva para Tienda Lab (proyecto_seguridad)
+   ========================================================================== */
+
+:root {
+    /* Paleta de Colores - Organic Tech Retail */
+    --bg-canvas: #faf9f6;          /* Alabastro cálido */
+    --bg-surface: #ffffff;         /* Blanco puro para tarjetas */
+    --bg-subtle: #f3f1ed;          /* Piedra suave para fondos secundarios */
+    --bg-glass: rgba(250, 249, 246, 0.88);
+
+    --text-primary: #18181b;       /* Carbón profundo */
+    --text-secondary: #52525b;     /* Gris pizarra */
+    --text-muted: #71717a;         /* Gris suave */
+
+    --accent-primary: #064e3b;     /* Verde bosque profundo (TechStore) */
+    --accent-hover: #047857;       /* Esmeralda activo */
+    --accent-light: #ecfdf5;       /* Menta pálido para badges */
+    --accent-border: #a7f3d0;      /* Borde esmeralda sutil */
+
+    --danger-text: #991b1b;
+    --danger-bg: #fef2f2;
+    --danger-border: #fecaca;
+
+    --border-color: #e4e4e7;       /* Línea divisoria sutil */
+    
+    /* Sombras y Radios */
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-pill: 9999px;
+
+    --shadow-sm: 0 1px 3px rgba(24, 24, 27, 0.04), 0 1px 2px rgba(24, 24, 27, 0.02);
+    --shadow-md: 0 10px 25px -5px rgba(24, 24, 27, 0.05), 0 8px 10px -6px rgba(24, 24, 27, 0.02);
+    --shadow-lg: 0 20px 35px -10px rgba(6, 78, 59, 0.08), 0 10px 15px -5px rgba(24, 24, 27, 0.03);
+
+    /* Tipografía offline-ready (Compatible con VM Host-Only sin internet) */
+    --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* ==========================================================================
+   1. RESET & BASE
+   ========================================================================== */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Ocultar los <hr> antiguos del HTML original para usar espaciado moderno */
+hr {
+    display: none;
+}
+
+a {
+    color: var(--accent-primary);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+a:hover {
+    color: var(--accent-hover);
+}
+
+/* ==========================================================================
+   2. HEADER & NAVEGACIÓN PRINCIPAL (index.php y vistas generales)
+   ========================================================================== */
+body > header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+    padding: 1rem 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+body > header h1 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--accent-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+/* Ícono geométrico estilo TechStore inyectado por CSS */
+body > header h1::before {
+    content: "❖";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background-color: var(--accent-primary);
+    color: var(--bg-surface);
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+}
+
+body > header nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--border-color); /* Suaviza las barras "|" del HTML original */
+}
+
+/* Saludo de usuario ("Hola, Nombre") */
+body > header nav span {
+    color: var(--text-primary);
+    font-weight: 600;
+    background: var(--bg-subtle);
+    padding: 0.4rem 0.9rem;
+    border-radius: var(--radius-pill);
+    margin-right: 0.25rem;
+    font-size: 0.85rem;
+}
+
+/* Botones de navegación en el Header */
+body > header nav a {
+    color: var(--text-secondary);
+    padding: 0.45rem 0.95rem;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+}
+
+body > header nav a:hover {
+    background-color: var(--bg-subtle);
+    color: var(--text-primary);
+}
+
+/* Destacar el último enlace (Registrarse) cuando no hay sesión iniciada */
+body > header nav a[href*="register.php"] {
+    background-color: var(--accent-primary);
+    color: var(--bg-surface);
+}
+
+body > header nav a[href*="register.php"]:hover {
+    background-color: var(--accent-hover);
+    color: var(--bg-surface);
+    transform: translateY(-1px);
+}
+
+/* Enlace de Mi Panel */
+body > header nav a[href*="/comprador/"],
+body > header nav a[href*="/vendedor/"],
+body > header nav a[href*="/admin/"] {
+    background-color: var(--accent-light);
+    color: var(--accent-primary);
+    border: 1px solid var(--accent-border);
+}
+
+/* Enlace de Cerrar sesión */
+body > header nav a[href*="logout.php"] {
+    color: var(--danger-text);
+}
+
+body > header nav a[href*="logout.php"]:hover {
+    background-color: var(--danger-bg);
+}
+
+/* ==========================================================================
+   3. CATÁLOGO DE PRODUCTOS (public/index.php)
+   ========================================================================== */
+main {
+    width: 100%;
+    max-width: 1280px;
+    margin: 2.5rem auto;
+    padding: 0 5%;
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 1.75rem;
+    align-items: stretch;
+}
+
+/* Mensaje cuando no hay productos */
+main > p {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4rem 2rem;
+    background: var(--bg-surface);
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--border-color);
+    color: var(--text-muted);
+    font-size: 1.1rem;
+}
+
+/* Tarjeta de Producto (<article>) */
+main > article {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.25s ease;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+}
+
+main > article:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--accent-border);
+}
+
+/* Imagen del Producto */
+main > article img {
+    width: 100%;
+    height: 190px;
+    object-fit: contain;
+    background-color: var(--bg-subtle);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    transition: transform 0.3s ease;
+}
+
+main > article:hover img {
+    transform: scale(1.03);
+}
+
+/* Placeholder visual elegante cuando el producto tiene imagen NULL en la BD */
+main > article:not(:has(img))::before {
+    content: "TECHSTORE HARDWARE";
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 190px;
+    background: linear-gradient(135deg, var(--bg-subtle) 0%, #e7e5e0 100%);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    border-radius: var(--radius-sm);
+    margin-bottom: 1rem;
+    border: 1px solid rgba(0, 0, 0, 0.03);
+}
+
+/* Título del Producto */
+main > article h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.4rem;
+    line-height: 1.35;
+}
+
+/* Descripción del Producto (1er <p>) */
+main > article p:nth-of-type(1) {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.25rem;
+    flex-grow: 1;
+}
+
+/* Precio del Producto (2do <p>) */
+main > article p:nth-of-type(2) {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--accent-primary);
+    letter-spacing: -0.02em;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--bg-subtle);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Stock disponible como Badge (3er <p>) */
+main > article p:nth-of-type(3) {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent-primary);
+    background-color: var(--accent-light);
+    border: 1px solid var(--accent-border);
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-pill);
+    align-self: flex-start;
+    margin-top: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* ==========================================================================
+   4. PORTAL DE ACCESO / LOGIN / REGISTRO (public/login.php)
+   Detecta automáticamente cuando la página no tiene <header> y centra el card
+   ========================================================================== */
+body:not(:has(> header)) {
+    justify-content: center;
+    align-items: center;
+    padding: 2rem 1rem;
+    background: radial-gradient(circle at top right, #ecfdf5 0%, var(--bg-canvas) 45%, #f3f1ed 100%);
+}
+
+body:not(:has(> header)) > h2 {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.03em;
+    margin-bottom: 1.25rem;
+    text-align: center;
+}
+
+body:not(:has(> header)) > h2::before {
+    content: "❖ TechStore";
+    display: block;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent-primary);
+    margin-bottom: 0.4rem;
+    font-weight: 800;
+}
+
+/* Mensaje de error en Login */
+body:not(:has(> header)) > p[style*="color: red"] {
+    background-color: var(--danger-bg) !important;
+    color: var(--danger-text) !important;
+    border: 1px solid var(--danger-border);
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    margin-bottom: 1.25rem;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+}
+
+/* Tarjeta del Formulario */
+form {
+    background: var(--bg-surface);
+    padding: 2.25rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-md);
+    width: 100%;
+    max-width: 400px;
+}
+
+/* Limpiar los <br> del formulario original de login.php para controlar con CSS */
+form br {
+    display: none;
+}
+
+form label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 1.25rem;
+}
+
+form input[type="email"],
+form input[type="password"],
+form input[type="text"],
+form input[type="number"],
+form select,
+form textarea {
+    display: block;
+    width: 100%;
+    margin-top: 0.45rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    font-family: var(--font-sans);
+    color: var(--text-primary);
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+form input:focus,
+form select:focus,
+form textarea:focus {
+    outline: none;
+    background-color: var(--bg-surface);
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.12);
+}
+
+/* Botones principales */
+button,
+input[type="submit"],
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0.8rem 1.5rem;
+    margin-top: 0.5rem;
+    background-color: var(--accent-primary);
+    color: var(--bg-surface);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 700;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    box-shadow: var(--shadow-sm);
+}
+
+button:hover,
+input[type="submit"]:hover,
+.btn:hover {
+    background-color: var(--accent-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+button:active,
+input[type="submit"]:active {
+    transform: translateY(0);
+}
+
+/* ==========================================================================
+   5. SOPORTE PARA PANELES (Comprador, Vendedor, Admin - Tablas y Controles)
+   ========================================================================== */
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--bg-surface);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    margin: 1.5rem 0;
+    grid-column: 1 / -1;
+}
+
+th, td {
+    padding: 0.9rem 1.25rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.9rem;
+}
+
+th {
+    background-color: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+tr:hover td {
+    background-color: rgba(243, 241, 237, 0.4);
+}
+
+/* ==========================================================================
+   6. RESPONSIVE DESIGN
+   ========================================================================== */
+@media (max-width: 640px) {
+    body > header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1rem 1.25rem;
+    }
+
+    body > header nav {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    main {
+        grid-template-columns: 1fr;
+        margin: 1.5rem auto;
+        padding: 0 1.25rem;
+    }
+
+    form {
+        padding: 1.75rem 1.25rem;
+    }
+}
