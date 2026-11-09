@@ -1,4 +1,3 @@
-php
 <?php
 // Conexión centralizada a MariaDB mediante mysqli
 
