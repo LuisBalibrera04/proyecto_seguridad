@@ -4,6 +4,8 @@ Esta guía conserva Nginx y PHP-FPM en Debian y mueve únicamente MariaDB a Dock
 
 La conexión queda así: PHP en Debian -> `127.0.0.1:3307` -> puerto `3306` del contenedor. Los datos se guardan en el volumen `tienda-lab_mariadb_data`. El puerto 3307 se publica únicamente en la dirección local del servidor.
 
+La MariaDB original de Debian permanece encendida en el puerto 3306 durante y después de este procedimiento, para conservarla como punto de recuperación. La copia en Docker es independiente: las compras posteriores al cambio no se replican automáticamente al motor original.
+
 ## 1. Mantener los cambios en feature/docker-conf
 
 Los archivos se preparan y se guardan con un commit en la rama local `feature/docker-conf`. La rama incorpora la versión de `develop` disponible al preparar el cambio.
@@ -48,7 +50,17 @@ cd /var/www/tienda-lab
 
 Todos los bloques `bash` siguientes se ejecutan dentro de Debian. Seguirlos en orden y detenerse si un comando informa un error. Durante la migración conviene conservar la misma sesión SSH, porque se reutiliza la variable `backup_dir`.
 
-## 3. Instalar Docker Engine y Compose
+## 3. Revisar recursos e instalar Docker Engine y Compose
+
+Antes de añadir otro motor de base de datos a la VM, revisar la memoria y el espacio disponible, y confirmar que la base original esté activa:
+
+```bash
+free -h
+sudo df -h /var/lib/mysql
+systemctl is-active mariadb
+```
+
+Si hay presión de memoria, poco espacio disponible o el servicio no aparece como `active`, resolverlo antes de iniciar el contenedor. Mantener MariaDB encendida evita una parada deliberada, pero no garantiza disponibilidad ante fallas de recursos o del servidor.
 
 La VM comprobada tiene salida a Internet. Estos comandos requieren acceso a los repositorios de Debian, Docker y a la imagen de MariaDB. Usan el repositorio oficial de Docker para Debian 13:
 
@@ -200,12 +212,12 @@ sudo -u www-data php -r 'require "src/db.php"; get_db_connection()->query("SELEC
 
 Debe aparecer exactamente el mensaje de conexión correcta. Si se informa un error, revisar las claves y los permisos de lectura de `config/local.php` antes de reabrir la tienda.
 
-## 8. Desactivar MariaDB anterior y comprobar la tienda
+## 8. Reabrir la tienda y conservar MariaDB anterior
 
-Con los datos comparados y la conexión comprobada, desactivar el servicio anterior y repetir la prueba. Todavía no se han reabierto las escrituras de la tienda:
+Con los datos comparados y la conexión comprobada, confirmar que el motor anterior sigue activo y reabrir PHP. La aplicación pasa a escribir en Docker; la base anterior conserva su estado al momento del respaldo:
 
 ```bash
-sudo systemctl disable --now mariadb
+systemctl is-active mariadb
 sudo -u www-data php -r 'require "src/db.php"; get_db_connection()->query("SELECT 1"); echo "Conexion a MariaDB OK\n";'
 sudo docker compose ps
 sudo systemctl start php8.4-fpm
@@ -213,7 +225,7 @@ sudo systemctl start php8.4-fpm
 
 Abrir la tienda y comprobar login, catálogo, productos existentes y facturas anteriores. Hacer una compra de prueba. Nginx y PHP-FPM siguen siendo servicios de Debian.
 
-`systemctl stop mariadb` detiene el motor instalado en Debian. `systemctl disable mariadb` evita que arranque en el próximo reinicio. Esos comandos no borran sus datos. `sudo ss -ltnp 'sport = :3306'` debe dejar de mostrar un servicio en el puerto original; el contenedor se publica en 3307.
+No ejecutar `systemctl stop mariadb` ni `systemctl disable mariadb` en este procedimiento. Esos comandos detendrían el motor original o impedirían su arranque al reiniciar. Que siga escuchando en 3306 es lo esperado mientras se conserva encendido; Docker se publica por separado en 3307.
 
 ## 9. Recuperación si falla el cambio
 
@@ -221,10 +233,9 @@ Antes de reabrir las escrituras, se puede volver a la configuración y base orig
 
 ```bash
 sudo systemctl stop php8.4-fpm
-sudo systemctl enable --now mariadb
+systemctl is-active mariadb
 sudo cp -p "$backup_dir/local.php" config/local.php
 sudo systemctl start php8.4-fpm
-sudo docker compose stop db
 ```
 
 Si ya se registraron compras o usuarios nuevos en Docker, el motor original conserva los datos del momento de la migración. En ese caso respaldar y reconciliar esos cambios antes de regresar a él.

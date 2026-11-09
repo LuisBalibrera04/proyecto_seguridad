@@ -48,7 +48,7 @@ flowchart LR
 8. **Configuración Web:** Copiar `deploy/tienda-lab.conf` a `/etc/nginx/sites-available/tienda-lab.conf`, enlazarlo en `/etc/nginx/sites-enabled/`, deshabilitar el sitio `default` que también declare `default_server`, ejecutar `sudo nginx -t` y recargar con `sudo systemctl reload nginx`.
 9. **Comprobación:** Verificar login, catálogo y generación de facturas; reiniciar el contenedor y confirmar que los datos persisten. No usar `docker compose down -v`, porque elimina el volumen de la base.
 
-**Migración desde el servidor actual:** el puerto 3307 permite preparar Docker mientras MariaDB de Debian continúa en 3306. Detener y deshabilitar el servicio antiguo se hace después de restaurar y comprobar los datos. Los archivos SQL de ejemplo se importan solo en una instalación nueva. `.env` y `config/local.php` deben contener la misma clave de `tienda_app`; usan formatos diferentes y no se cargan entre sí.
+**Migración desde el servidor actual:** el puerto 3307 permite preparar Docker mientras MariaDB de Debian continúa en 3306. Por decisión del usuario, el motor original permanece encendido durante y después del cambio para facilitar la recuperación; los datos nuevos de Docker no se replican a él automáticamente. Los archivos SQL de ejemplo se importan solo en una instalación nueva. `.env` y `config/local.php` deben contener la misma clave de `tienda_app`; usan formatos diferentes y no se cargan entre sí.
 
 **Usuarios y Credenciales de Prueba**
 *(Pendiente de definición en la etapa de desarrollo de la base de datos y esquema SQL)*
