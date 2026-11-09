@@ -32,27 +32,16 @@
         return svg;
     }
 
-    /* ---------- Tema claro / oscuro ---------- */
+    /* ---------- Tema claro / oscuro ----------
+       El tema guardado ya lo aplicó theme-init.js en <head> antes de pintar;
+       aquí solo se maneja el botón y se guarda la nueva elección. */
     var THEME_KEY = 'tl-theme';
 
-    function readTheme() {
-        try {
-            var v = window.localStorage.getItem(THEME_KEY);
-            return v === 'light' || v === 'dark' ? v : null;
-        } catch (e) {
-            return null;
-        }
-    }
     function saveTheme(v) {
         try { window.localStorage.setItem(THEME_KEY, v); } catch (e) { /* almacenamiento bloqueado */ }
     }
     function currentTheme() {
         return root.getAttribute('data-theme') || (prefersDark.matches ? 'dark' : 'light');
-    }
-
-    var stored = readTheme();
-    if (stored) {
-        root.setAttribute('data-theme', stored);
     }
 
     var themeButtons = $all('[data-theme-toggle]');
