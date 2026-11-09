@@ -8,7 +8,7 @@ La MariaDB original de Debian permanece encendida en el puerto 3306 durante y de
 
 ## 1. Mantener los cambios en feature/docker-conf
 
-Los archivos se preparan y se guardan con un commit en la rama local `feature/docker-conf`. La rama incorpora la versión de `develop` disponible al preparar el cambio.
+Los archivos se preparan y se guardan con commits en la rama local `feature/docker-conf`. La rama incorpora la versión de `develop` disponible al preparar el cambio.
 
 La carpeta desplegada del servidor no tiene `.git`; el mensaje `not a git repository` se debe a eso. Los comandos Git se ejecutan en el proyecto de Windows. No hace falta convertir la carpeta del servidor en otro repositorio para usar Docker.
 
@@ -27,7 +27,7 @@ Cuando se decida publicar la rama, ejecutar desde Windows:
 git push -u origin feature/docker-conf
 ```
 
-Después, crear un Pull Request con origen `feature/docker-conf` y destino `develop`, para revisión de otro integrante. La entrega en `main` se integra posteriormente siguiendo GitFlow. El alcance acordado para esta preparación es un commit local; publicar la rama y abrir el PR son pasos posteriores.
+Después, crear un Pull Request con origen `feature/docker-conf` y destino `develop`, para revisión de otro integrante. La entrega en `main` se integra posteriormente siguiendo GitFlow. Los cambios se guardan localmente; el usuario ejecuta el push de forma manual cuando decide publicar la rama.
 
 ## 2. Copiar los archivos al servidor
 
@@ -35,10 +35,10 @@ Ejecutar en una **PowerShell local de Windows**, fuera de la sesión SSH:
 
 ```powershell
 Set-Location C:\Users\andre\Desktop\proyecto_seguridad
-scp .\compose.yaml .\.env.example debian@192.168.56.105:/home/debian/
+scp .\compose.yaml .\.env.example debian@100.111.191.10:/home/debian/
 ```
 
-La dirección corresponde a la interfaz Host-only observada en la VM. Si esa dirección no es alcanzable desde el equipo que copia los archivos, usar la misma dirección o alias con que se abrió la conexión SSH.
+El ejemplo usa la dirección Tailscale observada en esta VM. Para otro servidor, usar la misma dirección o alias con que se abrió la conexión SSH. Desde la red Host-only de esta VM también está disponible la dirección `192.168.56.105`. Esta dirección de acceso remoto solo se usa para SSH y la copia de archivos: PHP mantiene la conexión a la base en `127.0.0.1:3307`.
 
 Volver a la **sesión SSH**, donde el prompt empieza con `debian@proyecto`, y ejecutar:
 
