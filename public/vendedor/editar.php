@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (mb_strlen($nombre) > 150) {
             $error = "El nombre no puede superar los 150 caracteres.";
         } elseif (!preg_match('/^\d{1,8}(\.\d{1,2})?$/', $precio) || (float) $precio <= 0) {
-            $error = "El precio debe ser un número mayor que 0 con hasta 2 decimales.";
+            $error = "El precio debe ser mayor que 0 y tener como máximo 2 decimales.";
         } elseif (filter_var($stock, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 2147483647]]) === false) {
             $error = "El stock debe ser un número entero mayor o igual a 0.";
         }
@@ -102,7 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark light">
-    <title>Editar producto - Tienda Lab</title>
+    <title>Editar producto - TechStore SV</title>
     <script src="/assets/js/theme-init.js"></script>
     <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css">
@@ -154,22 +154,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="form-section">
                         <div class="form-section__head">
                             <h2><?= tl_icon('coins') ?> Precio e inventario</h2>
-                            <p>El precio en pesos y las unidades disponibles.</p>
+                            <p>El precio en dólares (USD) y las unidades disponibles.</p>
                         </div>
                         <div class="form-section__body">
                             <div class="field-row">
                                 <div class="field">
-                                    <label class="field__label" for="p-precio">Precio</label>
+                                    <label class="field__label" for="p-precio">Precio (USD)</label>
                                     <div class="input-wrap">
-                                        <?= tl_icon('coins') ?>
-                                        <input id="p-precio" type="number" name="precio" step="0.01" min="0.01" value="<?= htmlspecialchars($precio) ?>" required>
+                                        <span class="icon input-prefix" aria-hidden="true">$</span>
+                                        <input id="p-precio" type="number" name="precio" step="0.01" min="0.01" inputmode="decimal" value="<?= htmlspecialchars($precio) ?>" required>
                                     </div>
                                 </div>
                                 <div class="field">
                                     <label class="field__label" for="p-stock">Stock</label>
                                     <div class="input-wrap">
                                         <?= tl_icon('layers') ?>
-                                        <input id="p-stock" type="number" name="stock" step="1" min="0" value="<?= htmlspecialchars($stock) ?>" required>
+                                        <input id="p-stock" type="number" name="stock" step="1" min="0" inputmode="numeric" value="<?= htmlspecialchars($stock) ?>" required>
                                     </div>
                                 </div>
                             </div>

@@ -30,7 +30,7 @@ $stmt->close();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark light">
-    <title>Usuarios - Administración - Tienda Lab</title>
+    <title>Usuarios - Administración - TechStore SV</title>
     <script src="/assets/js/theme-init.js"></script>
     <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css">

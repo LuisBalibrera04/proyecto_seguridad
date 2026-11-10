@@ -30,6 +30,6 @@ function get_db_connection(): mysqli {
         return $conn;
     } catch (mysqli_sql_exception $e) {
         error_log("Fallo en la conexión a la base de datos: " . $e->getMessage());
-        die("Error de conexión a la base de datos del laboratorio.");
+        die("Error de conexión a la base de datos de la tienda.");
     }
 }

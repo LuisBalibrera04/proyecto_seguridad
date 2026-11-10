@@ -1,5 +1,5 @@
 /* =====================================================================
-   Tienda Lab · Electrónica y componentes
+   TechStore SV · Electrónica y componentes
    Rediseño premium (Julio). Sin dependencias externas.
    Fuentes OFL alojadas en /assets/fonts (licencias en docs/licencias-fuentes/).
    ===================================================================== */
@@ -981,6 +981,13 @@ input:focus, select:focus, textarea:focus {
     z-index: 1;
 }
 .input-wrap > input, .input-wrap > select { padding-left: 2.75rem; }
+.input-wrap > .input-prefix {
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-weight: 600;
+    line-height: 1;
+}
 .input-wrap:focus-within > .icon { color: var(--accent); }
 .input-wrap--action > input { padding-right: 3.2rem; }
 .input-action {

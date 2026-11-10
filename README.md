@@ -58,7 +58,7 @@ flowchart LR
 * **Servidor:** Configuración incorrecta del Content-Type en recurso de prueba aislado. *(Implementada; detalle abajo)*
 
 ***1. IDOR en la consulta de facturas (OWASP A01:2021 - Broken Access Control)***
-* **Ubicación:** `public/comprador/ver_factura.php`, consulta principal de la factura (marcada con el comentario `VULNERABILIDAD INTENCIONAL (IDOR)`).
+* **Ubicación:** `public/comprador/ver_factura.php`, consulta principal de la factura (`WHERE f.id = ?`, sin verificar `comprador_id`).
 * **Cómo se introdujo:** la página recibe el número de factura por la URL (`ver_factura.php?id=X`) y la busca con `WHERE f.id = ?`. La consulta usa una sentencia preparada, por lo que no hay inyección SQL, pero omite la condición `AND f.comprador_id = ?`. El sistema comprueba que el usuario tenga el rol `comprador`, pero no que la factura le pertenezca. La página `mis_facturas.php` sí filtra por el usuario en sesión, por lo que la falla solo se ve al manipular el parámetro `id`.
 * **Cómo se explota:**
   1. Iniciar sesión como `compradora@tienda.test`, agregar un producto al carrito y confirmar la compra. El sistema redirige al ticket de la nueva factura (por ejemplo, `id=1` en una base recién creada).

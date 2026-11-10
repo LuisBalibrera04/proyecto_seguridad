@@ -20,7 +20,7 @@ $stmt->close();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark light">
-    <title>Mis compras - Tienda Lab</title>
+    <title>Mis compras - TechStore SV</title>
     <script src="/assets/js/theme-init.js"></script>
     <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css">
@@ -57,7 +57,7 @@ $stmt->close();
                 </div>
                 <div class="metric metric--2 glass" style="--i: 1">
                     <span class="metric__icon"><?= tl_icon('coins') ?></span>
-                    <span class="metric__label">Total invertido</span>
+                    <span class="metric__label">Total gastado</span>
                     <span class="metric__value">$<?= htmlspecialchars(number_format(array_sum(array_map('floatval', array_column($facturas, 'total'))), 2)) ?></span>
                 </div>
                 <div class="metric metric--3 glass" style="--i: 2">

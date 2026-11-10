@@ -25,7 +25,7 @@ $productos = $result->fetch_all(MYSQLI_ASSOC);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark light">
-    <title>Tienda Lab - Electrónicos</title>
+    <title>TechStore SV - Electrónicos</title>
     <script src="/assets/js/theme-init.js"></script>
     <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css">
@@ -46,11 +46,13 @@ $productos = $result->fetch_all(MYSQLI_ASSOC);
             <div class="hero__copy">
                 <span class="eyebrow">Electrónica y componentes</span>
                 <h1 class="hero__title" id="hero-title">Tecnología que <span class="text-gradient">impulsa tus proyectos</span></h1>
-                <p class="hero__lead">Componentes, módulos, herramientas y accesorios seleccionados para tu laboratorio, tu escritorio y tu próximo prototipo.</p>
+                <p class="hero__lead">Componentes, módulos, herramientas y accesorios seleccionados para tu tienda, tu escritorio y tu próximo prototipo.</p>
                 <div class="hero__actions">
                     <a class="btn btn-primary btn-lg btn-glow" href="#catalogo">Explorar catálogo <?= tl_icon('arrow') ?></a>
                     <?php if (!is_logged_in()): ?>
                         <a class="btn btn-secondary btn-lg" href="/register.php"><?= tl_icon('user-plus') ?> Crear cuenta</a>
+                    <?php elseif (($_SESSION['rol'] ?? '') === 'comprador'): ?>
+                        <a class="btn btn-secondary btn-lg" href="/comprador/carrito.php"><?= tl_icon('cart') ?> Mi carrito</a>
                     <?php elseif (isset($paneles[$_SESSION['rol']])): ?>
                         <a class="btn btn-secondary btn-lg" href="<?= htmlspecialchars($paneles[$_SESSION['rol']]) ?>"><?= tl_icon('dashboard') ?> Mi panel</a>
                     <?php endif; ?>
