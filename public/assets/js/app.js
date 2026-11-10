@@ -1,4 +1,4 @@
-/* Tienda Lab · mejoras progresivas (vanilla JS, cargado con defer).
+/* TechStore SV · mejoras progresivas (vanilla JS, cargado con defer).
    Reglas: nunca se interpreta texto como HTML ni como código. Solo textContent,
    classList, atributos y nodos creados con createElement/createElementNS.
    Todo el sitio funciona igual sin este archivo. */

@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark light">
-    <title>Registro - Tienda Lab</title>
+    <title>Registro - TechStore SV</title>
     <script src="/assets/js/theme-init.js"></script>
     <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css">
@@ -87,8 +87,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <main id="contenido" class="auth">
         <section class="auth-art glass" aria-labelledby="auth-art-title">
             <div>
-                <span class="eyebrow">Tienda Lab</span>
-                <h1 id="auth-art-title">Tu laboratorio, <span class="text-gradient">siempre conectado</span></h1>
+                <span class="eyebrow">TechStore SV</span>
+                <h1 id="auth-art-title">Tu tienda, <span class="text-gradient">siempre conectada</span></h1>
                 <p>Compra componentes, sigue tus pedidos y gestiona tu catálogo desde un solo lugar.</p>
             </div>
             <?php require __DIR__ . '/../src/partials/circuit.php'; ?>

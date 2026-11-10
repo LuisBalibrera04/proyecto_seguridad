@@ -34,7 +34,7 @@ $stmt->close();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark light">
-    <title>Factura #<?= htmlspecialchars((string) $factura['id']) ?> - Tienda Lab</title>
+    <title>Factura #<?= htmlspecialchars((string) $factura['id']) ?> - TechStore SV</title>
     <script src="/assets/js/theme-init.js"></script>
     <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/style.css">
@@ -58,7 +58,7 @@ $stmt->close();
                 <article class="ticket" aria-labelledby="ticket-title">
                     <div class="ticket__head">
                         <?= tl_icon('chip', 'ticket__logo') ?>
-                        <span class="ticket__brand">Tienda Lab</span>
+                        <span class="ticket__brand">TechStore SV</span>
                         <span class="ticket__sub">Electrónica y componentes</span>
                         <h1 class="ticket__title" id="ticket-title">Factura #<?= htmlspecialchars((string) $factura['id']) ?></h1>
                     </div>

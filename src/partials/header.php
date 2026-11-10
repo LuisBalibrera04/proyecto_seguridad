@@ -7,7 +7,7 @@ require_once __DIR__ . '/ui.php';
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 <header class="site-header" data-header>
     <div class="site-header__inner">
-        <a class="brand" href="/" aria-label="Tienda Lab - Inicio">
+        <a class="brand" href="/" aria-label="TechStore SV - Inicio">
             <svg class="brand__logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
                 <defs>
                     <linearGradient id="tl-logo-grad" x1="0" y1="0" x2="1" y2="1">
@@ -23,7 +23,7 @@ require_once __DIR__ . '/ui.php';
                 <circle class="brand__core" cx="24" cy="24" r="3"/>
             </svg>
             <span class="brand__text">
-                <span class="brand__name">Tienda Lab</span>
+                <span class="brand__name">TechStore SV</span>
                 <span class="brand__tagline">Electrónica y componentes</span>
             </span>
         </a>
@@ -55,7 +55,7 @@ require_once __DIR__ . '/ui.php';
                 $tl_paneles = ['comprador' => '/comprador/', 'vendedor' => '/vendedor/', 'administrador' => '/admin/'];
                 $tl_rol = (string) ($_SESSION['rol'] ?? '');
                 ?>
-                <?php if (isset($tl_paneles[$tl_rol])): ?>
+                <?php if ($tl_rol !== 'comprador' && isset($tl_paneles[$tl_rol])): ?>
                     <a class="site-nav__link" href="<?= htmlspecialchars($tl_paneles[$tl_rol]) ?>"><?= tl_icon('dashboard') ?><span>Mi panel</span></a>
                 <?php endif; ?>
                 <span class="user-chip">

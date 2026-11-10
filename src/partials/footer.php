@@ -5,8 +5,8 @@ require_once __DIR__ . '/ui.php';
 ?>
 <footer class="site-footer">
     <div class="site-footer__grid">
-        <section class="site-footer__brand" aria-label="Tienda Lab">
-            <p class="site-footer__logo"><?= tl_icon('chip', 'icon') ?> Tienda Lab</p>
+        <section class="site-footer__brand" aria-label="TechStore SV">
+            <p class="site-footer__logo"><?= tl_icon('chip', 'icon') ?> TechStore SV</p>
             <p class="site-footer__text">Electrónica y componentes para tus proyectos, del prototipo al banco de pruebas.</p>
             <ul class="socials" aria-label="Redes sociales (ficticias)">
                 <li><span class="socials__item" role="img" aria-label="Chat"><?= tl_icon('chat') ?></span></li>
@@ -35,14 +35,13 @@ require_once __DIR__ . '/ui.php';
         <section>
             <h2 class="site-footer__title">Contacto</h2>
             <ul class="site-footer__list site-footer__contact">
-                <li><?= tl_icon('mail', 'icon icon--sm') ?> soporte@tienda-lab.test</li>
+                <li><?= tl_icon('mail', 'icon icon--sm') ?> soporte@techstore-sv.test</li>
                 <li><?= tl_icon('phone', 'icon icon--sm') ?> 000 000 0000</li>
-                <li><?= tl_icon('pin', 'icon icon--sm') ?> Av. del Circuito 101, Ciudad Lab</li>
+                <li><?= tl_icon('pin', 'icon icon--sm') ?> Av. del Circuito 101, San Salvador</li>
             </ul>
         </section>
     </div>
     <div class="site-footer__bottom">
-        <p>Tienda Lab · Electrónica y componentes</p>
-        <p>Proyecto académico · Productos ficticios</p>
+        <p>TechStore SV · Electrónica y componentes</p>
     </div>
 </footer>
