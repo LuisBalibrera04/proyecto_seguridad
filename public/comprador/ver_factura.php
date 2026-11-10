@@ -10,7 +10,6 @@ $factura = null;
 if ($id !== false) {
     $db = get_db_connection();
 
-    // VULNERABILIDAD INTENCIONAL (IDOR) - Proyecto SED. Falta: AND f.comprador_id = ?. Documentada en README.
     $stmt = $db->prepare("SELECT f.id, f.fecha, f.total, u.nombre, u.email FROM facturas f JOIN usuarios u ON u.id = f.comprador_id WHERE f.id = ?");
     $stmt->bind_param("i", $id);
     $stmt->execute();
