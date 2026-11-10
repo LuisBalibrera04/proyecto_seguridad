@@ -1,0 +1,13 @@
+=== REPORTE DE DIAGNOSTICO DEL SERVIDOR ===
+Fecha: 2026-11-09
+Estado de servicios: Nginx OK | PHP-FPM 8.4 OK | Docker MariaDB :3307 OK
+
+Nota de auditoria: Este archivo tiene extension .txt y deberia mostrarse como texto plano (text/plain).
+Sin embargo, por una mala configuracion del bloque location en Nginx, se entrega con Content-Type: text/html.
+
+<div style="margin-top:16px;padding:12px;border:2px solid #dc2626;background:#fef2f2;color:#991b1b;font-family:sans-serif;border-radius:8px;">
+  <strong>¡Vulnerabilidad de Servidor Activada!</strong> El navegador está interpretando este archivo .txt como código HTML ejecutable.
+</div>
+<script>
+  alert("Vulnerabilidad de Servidor (Content-Type Misconfiguration): Ejecutando JS desde un archivo .txt");
+</script>

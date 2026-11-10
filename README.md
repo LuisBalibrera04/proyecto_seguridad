@@ -55,7 +55,7 @@ flowchart LR
 
 **Vulnerabilidades Implementadas**
 * **Código:** Insecure Direct Object Reference (IDOR) en la consulta de facturas ficticias. *(Implementada; detalle abajo)*
-* **Servidor:** Configuración incorrecta del Content-Type en recurso de prueba aislado. *(Pendiente)*
+* **Servidor:** Configuración incorrecta del Content-Type en recurso de prueba aislado. *(Implementada; detalle abajo)*
 
 ***1. IDOR en la consulta de facturas (OWASP A01:2021 - Broken Access Control)***
 * **Ubicación:** `public/comprador/ver_factura.php`, consulta principal de la factura (marcada con el comentario `VULNERABILIDAD INTENCIONAL (IDOR)`).
@@ -72,6 +72,21 @@ flowchart LR
   $stmt = $db->prepare("SELECT ... FROM facturas f JOIN usuarios u ON u.id = f.comprador_id WHERE f.id = ? AND f.comprador_id = ?");
   $stmt->bind_param("ii", $id, $comprador_id);
   ```
+***2. Configuración incorrecta del Content-Type en Nginx (OWASP A05:2021 - Security Misconfiguration)***
+* **Ubicación:** `deploy/tienda-lab.conf` (bloque `location ^~ /prueba-mime/`) y recurso aislado `public/prueba-mime/reporte.txt`.
+* **Cómo se introdujo:** en la configuración de Nginx se definió una ruta aislada `/prueba-mime/` que sobrescribe el mapa MIME mediante `types { text/html txt; }` y `default_type text/html;`. Esto provoca que el servidor web entregue archivos con extensión `.txt` enviando la cabecera HTTP `Content-Type: text/html` en lugar de `text/plain`.
+* **Cómo se explota:**
+  1. Abrir en el navegador la ruta del recurso de texto plano: `/prueba-mime/reporte.txt`.
+  2. Aunque el archivo es un `.txt`, el navegador obedece la cabecera `Content-Type: text/html` enviada por Nginx.
+  3. El navegador renderiza las etiquetas HTML e interpreta el bloque `<script>`, ejecutando JavaScript arbitrario en el contexto del dominio de la tienda.
+* **Impacto:** ejecución de código en el cliente (Cross-Site Scripting vía mala configuración de MIME) si un atacante logra inyectar contenido en registros, reportes o archivos de texto servidos bajo esa ruta.
+* **Mitigación:** eliminar la directiva `types` que fuerza `text/html` en recursos de texto para que Nginx utilice `/etc/nginx/mime.types` (`text/plain`), y añadir la cabecera defensiva `X-Content-Type-Options: nosniff`:
+  ```nginx
+  location ^~ /prueba-mime/ {
+      default_type text/plain;
+      add_header X-Content-Type-Options "nosniff" always;
+  }
+
 
 **Flujo de Trabajo (GitFlow)**
 El desarrollo se rige bajo un flujo de trabajo de GitFlow con las siguientes reglas:
