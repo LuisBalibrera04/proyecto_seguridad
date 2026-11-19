@@ -8,7 +8,7 @@ $comprador_id = current_user_id();
 $db = get_db_connection();
 
 // Solo las facturas del comprador en sesión
-$stmt = $db->prepare("SELECT id, fecha, total FROM facturas WHERE comprador_id = ? ORDER BY fecha DESC, id DESC");
+$stmt = $db->prepare("SELECT id, codigo, fecha, total FROM facturas WHERE comprador_id = ? ORDER BY fecha DESC, id DESC");
 $stmt->bind_param("i", $comprador_id);
 $stmt->execute();
 $facturas = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
@@ -87,7 +87,7 @@ $stmt->close();
                                     <td class="id" data-label="Factura">#<?= htmlspecialchars((string) $f['id']) ?></td>
                                     <td data-label="Fecha"><?= htmlspecialchars($f['fecha']) ?></td>
                                     <td class="num strong" data-label="Total">$<?= htmlspecialchars(number_format((float) $f['total'], 2)) ?></td>
-                                    <td class="num" data-label="Acciones"><a class="btn btn-secondary btn-sm" href="ver_factura.php?id=<?= htmlspecialchars((string) $f['id']) ?>"><?= tl_icon('receipt', 'icon icon--sm') ?> Ver ticket</a></td>
+                                    <td class="num" data-label="Acciones"><a class="btn btn-secondary btn-sm" href="ver_factura.php?codigo=<?= htmlspecialchars(urlencode((string) $f['codigo'])) ?>"><?= tl_icon('receipt', 'icon icon--sm') ?> Ver ticket</a></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

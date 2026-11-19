@@ -4,14 +4,18 @@ require_once __DIR__ . '/../../src/db.php';
 
 require_role('comprador');
 
-$id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+// El identificador público es el código no secuencial que viaja en la URL.
+$codigo = $_GET['codigo'] ?? '';
 
 $factura = null;
-if ($id !== false) {
+if (is_string($codigo) && $codigo !== '') {
     $db = get_db_connection();
 
-    $stmt = $db->prepare("SELECT f.id, f.fecha, f.total, u.nombre, u.email FROM facturas f JOIN usuarios u ON u.id = f.comprador_id WHERE f.id = ?");
-    $stmt->bind_param("i", $id);
+    // IDOR intencional (laboratorio): se busca por codigo pero NO se valida el
+    // dueño. Falta a propósito "AND f.comprador_id = ?": cualquiera que conozca
+    // el código puede ver la factura.
+    $stmt = $db->prepare("SELECT f.id, f.fecha, f.total, u.nombre, u.email FROM facturas f JOIN usuarios u ON u.id = f.comprador_id WHERE f.codigo = ?");
+    $stmt->bind_param("s", $codigo);
     $stmt->execute();
     $factura = $stmt->get_result()->fetch_assoc();
     $stmt->close();
@@ -22,8 +26,10 @@ if (!$factura) {
     exit("Factura no encontrada.");
 }
 
+// El detalle se sigue uniendo por el id interno de la factura.
+$factura_id = (int) $factura['id'];
 $stmt = $db->prepare("SELECT p.nombre, d.cantidad, d.precio_unitario FROM detalle_factura d JOIN productos p ON p.id = d.producto_id WHERE d.factura_id = ? ORDER BY d.id");
-$stmt->bind_param("i", $id);
+$stmt->bind_param("i", $factura_id);
 $stmt->execute();
 $detalle = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
