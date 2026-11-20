@@ -95,23 +95,33 @@ Ninguna de las dos vulnerabilidades, por separado, basta para leer la factura de
 * `c9d0e1f2` → factura de **Comprador A** (`compradora@tienda.test`)
 
 **Paso 1 — Filtrar los códigos vía la vulnerabilidad de Content-Type.**
-Abrir en el navegador el recurso `/prueba-mime/reporte.txt`. Aunque el archivo tiene extensión `.txt`, Nginx lo entrega con la cabecera `Content-Type: text/html` (mala configuración del bloque `location ^~ /prueba-mime/`). Por eso el navegador **no lo muestra como texto plano**, sino que lo interpreta como HTML: renderiza las etiquetas y ejecuta el `<script>`. Ese reporte de "diagnóstico" filtra los códigos de factura del sistema (p. ej. `a1b2c3d4`, `e5f6a7b8`, `c9d0e1f2`).
-![Paso 1 - (pegar captura aquí)]()
+Abrir en el navegador el recurso `/prueba-mime/reporte.txt`. Aunque el archivo tiene extensión `.txt`, Nginx lo entrega con la cabecera `Content-Type: text/html` (mala configuración del bloque `location ^~ /prueba-mime/`). Por eso el navegador **no lo muestra como texto plano**, sino que lo interpreta como HTML: renderiza el contenido HTML directamente en el navegador. Ese reporte de "diagnóstico" filtra los códigos de factura del sistema (p. ej. `a1b2c3d4`, `e5f6a7b8`, `c9d0e1f2`).
+![Paso 1 - Filtración de códigos vía Content-Type](docs/capturas/paso1.png)
 
 **Paso 2 — Tomar uno de los códigos.**
 Del reporte se copia el código de la factura de otra persona, por ejemplo `a1b2c3d4` (pertenece a Comprador A). Al ser un valor aleatorio de 8 hexadecimales, jamás se habría podido adivinar; solo se conoce porque el Paso 1 lo filtró.
-![Paso 2 - (pegar captura aquí)]()
+![Paso 2 - Código de factura obtenido del reporte](docs/capturas/paso2.png)
 
 **Paso 3 — Acceder como un comprador distinto al dueño.**
 Iniciar sesión como un comprador que **no** es el dueño de esa factura, por ejemplo Comprador B (`compradorb@tienda.test`), y abrir directamente la URL con el código ajeno: `/comprador/ver_factura.php?codigo=a1b2c3d4`. La aplicación verifica el rol `comprador`, pero **no** que la factura pertenezca al usuario en sesión (falta `AND f.comprador_id = ?`).
-![Paso 3 - (pegar captura aquí)]()
+![Paso 3 - Acceso como Comprador B usando código ajeno](docs/capturas/paso3.png)
 
 **Paso 4 — Ver la factura ajena (el daño).**
 Se muestra el ticket completo de Comprador A aunque esa factura no aparece en el "Mis compras" de Comprador B: nombre y correo del comprador, fecha, productos, cantidades, precios unitarios y total. Un usuario cualquiera ha leído datos de otro cliente combinando ambas fallas.
-![Paso 4 - (pegar captura aquí)]()
+![Paso 4 - Visualización de la factura de Comprador A](docs/capturas/paso4.png)
 
 * **Impacto de la cadena:** pérdida de confidencialidad de todas las facturas cuyos códigos se filtren. Con la lista de códigos del Paso 1, cualquier comprador autenticado lee las facturas de los demás (datos personales, hábitos de compra y montos), material aprovechable para phishing dirigido. El código no secuencial elevó el listón —ya no se enumeran facturas a ciegas—, pero la fuga de códigos del Paso 1 lo anula por completo.
 * **Mitigación de la cadena:** romper cualquiera de los dos eslabones la neutraliza. (1) Corregir el Content-Type de `/prueba-mime/` (`default_type text/plain;` + `X-Content-Type-Options: nosniff`) y no exponer datos sensibles en reportes servidos públicamente, para que no se filtren los códigos. (2) **Sobre todo**, validar la propiedad del recurso en `ver_factura.php` añadiendo `AND comprador_id = ?` a la consulta y respondiendo 404 cuando la factura no sea del usuario en sesión; así, aunque el código se conozca, no se puede abrir la factura de otro. El identificador no secuencial es una defensa en profundidad, no un control de acceso.
+
+**Usuarios y Credenciales de Prueba**
+*(Cuentas ficticias de uso exclusivo para el entorno aislado del laboratorio)*
+
+| Rol | Correo electrónico | Contraseña |
+|---|---|---|
+| **Administrador** | `admin@tienda.test` | `AdminLab.2026!` |
+| **Vendedor** | `vendedor@tienda.test` | `Vend_Store88*` |
+| **Comprador A** | `compradora@tienda.test` | `ClientA.99$$` |
+| **Comprador B** | `compradorb@tienda.test` | `ClientB.77$$` |
 
 **Flujo de Trabajo (GitFlow)**
 El desarrollo se rige bajo un flujo de trabajo de GitFlow con las siguientes reglas:
