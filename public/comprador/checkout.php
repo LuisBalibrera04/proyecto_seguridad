@@ -61,9 +61,28 @@ try {
 
     $total = sprintf('%d.%02d', intdiv($total_centavos, 100), $total_centavos % 100);
 
-    $stmt = $db->prepare("INSERT INTO facturas (comprador_id, total) VALUES (?, ?)");
-    $stmt->bind_param("is", $comprador_id, $total);
-    $stmt->execute();
+    // El identificador público de la factura es un código no secuencial (8 hex).
+    // Se genera con random_bytes y se reintenta si choca con el índice UNIQUE.
+    $codigo = null;
+    $stmt = $db->prepare("INSERT INTO facturas (codigo, comprador_id, total) VALUES (?, ?, ?)");
+    for ($intento = 0; $intento < 5; $intento++) {
+        $codigo_intento = bin2hex(random_bytes(4)); // 8 caracteres hexadecimales
+        $stmt->bind_param("sis", $codigo_intento, $comprador_id, $total);
+        try {
+            $stmt->execute();
+            $codigo = $codigo_intento;
+            break;
+        } catch (mysqli_sql_exception $e) {
+            // 1062 = clave duplicada: el código ya existe, se reintenta con otro
+            if ($e->getCode() === 1062) {
+                continue;
+            }
+            throw $e;
+        }
+    }
+    if ($codigo === null) {
+        throw new RuntimeException("No se pudo generar un código de factura único. Inténtalo de nuevo.");
+    }
     $factura_id = $db->insert_id;
     $stmt->close();
 
@@ -98,5 +117,5 @@ try {
 }
 
 $_SESSION['carrito'] = [];
-header("Location: ver_factura.php?id=" . $factura_id);
+header("Location: ver_factura.php?codigo=" . urlencode($codigo));
 exit;

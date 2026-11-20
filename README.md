@@ -58,19 +58,16 @@ flowchart LR
 * **Servidor:** Configuración incorrecta del Content-Type en recurso de prueba aislado. *(Implementada; detalle abajo)*
 
 ***1. IDOR en la consulta de facturas (OWASP A01:2021 - Broken Access Control)***
-* **Ubicación:** `public/comprador/ver_factura.php`, consulta principal de la factura (`WHERE f.id = ?`, sin verificar `comprador_id`).
-* **Cómo se introdujo:** la página recibe el número de factura por la URL (`ver_factura.php?id=X`) y la busca con `WHERE f.id = ?`. La consulta usa una sentencia preparada, por lo que no hay inyección SQL, pero omite la condición `AND f.comprador_id = ?`. El sistema comprueba que el usuario tenga el rol `comprador`, pero no que la factura le pertenezca. La página `mis_facturas.php` sí filtra por el usuario en sesión, por lo que la falla solo se ve al manipular el parámetro `id`.
-* **Cómo se explota:**
-  1. Iniciar sesión como `compradora@tienda.test`, agregar un producto al carrito y confirmar la compra. El sistema redirige al ticket de la nueva factura (por ejemplo, `id=1` en una base recién creada).
-  2. Cerrar sesión e iniciar sesión como `compradorb@tienda.test`.
-  3. Abrir `/comprador/ver_factura.php?id=1`. Se muestra la factura de Comprador A, aunque no aparece en "Mis compras" de Comprador B.
-  4. Como los ids son enteros consecutivos, basta con recorrer `id=1, 2, 3...` para enumerar todas las facturas del sistema.
-* **Impacto:** pérdida de confidencialidad. Cualquier comprador autenticado puede leer las facturas de los demás: nombre y correo electrónico del comprador, fecha, productos adquiridos, cantidades, precios y total. Esto permite recolectar correos para phishing y conocer los hábitos de compra de otros clientes. No permite modificar datos.
-* **Mitigación:** validar la propiedad del recurso en el servidor agregando la condición a la consulta, y responder 404 (no 403) cuando la factura no exista o pertenezca a otro usuario, para no revelar qué ids existen:
+* **Ubicación:** `public/comprador/ver_factura.php`, consulta principal de la factura (`WHERE f.codigo = ?`, sin verificar `comprador_id`).
+* **Cómo se introdujo:** la página recibe el identificador de la factura por la URL (`ver_factura.php?codigo=X`) y la busca con `WHERE f.codigo = ?`. La consulta usa una sentencia preparada, por lo que no hay inyección SQL, pero omite la condición `AND f.comprador_id = ?`. El sistema comprueba que el usuario tenga el rol `comprador`, pero no que la factura le pertenezca. La página `mis_facturas.php` sí filtra por el usuario en sesión, por lo que la falla solo se ve al manipular el parámetro `codigo`.
+* **Identificador no secuencial:** a diferencia de una versión anterior que exponía el `id` entero autoincremental (`id=1, 2, 3...`), ahora el identificador público es un **código aleatorio de 8 hexadecimales** (`codigo`, generado con `bin2hex(random_bytes(4))`). Esto **impide enumerar** las facturas recorriendo números consecutivos: un atacante ya no puede adivinar los identificadores. El IDOR sigue existiendo —no se valida el dueño—, pero para explotarlo hace falta **conocer el código** de la factura ajena. Ese código se obtiene encadenando con la vulnerabilidad de Content-Type (ver "Cadena de explotación completa" más abajo).
+* **Cómo se explota:** por sí sola, esta falla requiere conocer de antemano un código de factura ajeno; una vez que se tiene (p. ej. `a1b2c3d4`), basta con abrir `/comprador/ver_factura.php?codigo=a1b2c3d4` autenticado como cualquier comprador para ver la factura de otro. El paso a paso reproducible, incluyendo cómo se consiguen los códigos, está en la sección **"Cadena de explotación completa"**.
+* **Impacto:** pérdida de confidencialidad. Cualquier comprador autenticado que conozca un código puede leer la factura de otro: nombre y correo electrónico del comprador, fecha, productos adquiridos, cantidades, precios y total. Esto permite recolectar correos para phishing y conocer los hábitos de compra de otros clientes. No permite modificar datos.
+* **Mitigación:** validar la propiedad del recurso en el servidor agregando la condición a la consulta, y responder 404 (no 403) cuando la factura no exista o pertenezca a otro usuario, para no revelar qué códigos existen. El código no secuencial dificulta la enumeración, pero **no sustituye** el control de acceso:
   ```php
   $comprador_id = current_user_id();
-  $stmt = $db->prepare("SELECT ... FROM facturas f JOIN usuarios u ON u.id = f.comprador_id WHERE f.id = ? AND f.comprador_id = ?");
-  $stmt->bind_param("ii", $id, $comprador_id);
+  $stmt = $db->prepare("SELECT ... FROM facturas f JOIN usuarios u ON u.id = f.comprador_id WHERE f.codigo = ? AND f.comprador_id = ?");
+  $stmt->bind_param("si", $codigo, $comprador_id);
   ```
 ***2. Configuración incorrecta del Content-Type en Nginx (OWASP A05:2021 - Security Misconfiguration)***
 * **Ubicación:** `deploy/tienda-lab.conf` (bloque `location ^~ /prueba-mime/`) y recurso aislado `public/prueba-mime/reporte.txt`.
@@ -86,7 +83,35 @@ flowchart LR
       default_type text/plain;
       add_header X-Content-Type-Options "nosniff" always;
   }
+  ```
 
+***3. Cadena de explotación completa (encadenar Content-Type + IDOR)***
+
+Ninguna de las dos vulnerabilidades, por separado, basta para leer la factura de otro cliente: el IDOR ya no se puede enumerar porque el identificador es un código aleatorio, y la mala configuración de Content-Type por sí sola solo ejecuta HTML/JS en un `.txt`. **Encadenadas**, la primera filtra los códigos y la segunda los usa para acceder a facturas ajenas. El siguiente paso a paso es reproducible en el laboratorio con los datos de `database/seed_facturas.sql`.
+
+**Requisito previo:** la base cargada con `schema.sql`, `seed_productos.sql` y `seed_facturas.sql`. Códigos de factura sembrados:
+* `a1b2c3d4` → factura de **Comprador A** (`compradora@tienda.test`)
+* `e5f6a7b8` → factura de **Comprador B** (`compradorb@tienda.test`)
+* `c9d0e1f2` → factura de **Comprador A** (`compradora@tienda.test`)
+
+**Paso 1 — Filtrar los códigos vía la vulnerabilidad de Content-Type.**
+Abrir en el navegador el recurso `/prueba-mime/reporte.txt`. Aunque el archivo tiene extensión `.txt`, Nginx lo entrega con la cabecera `Content-Type: text/html` (mala configuración del bloque `location ^~ /prueba-mime/`). Por eso el navegador **no lo muestra como texto plano**, sino que lo interpreta como HTML: renderiza las etiquetas y ejecuta el `<script>`. Ese reporte de "diagnóstico" filtra los códigos de factura del sistema (p. ej. `a1b2c3d4`, `e5f6a7b8`, `c9d0e1f2`).
+![Paso 1 - (pegar captura aquí)]()
+
+**Paso 2 — Tomar uno de los códigos.**
+Del reporte se copia el código de la factura de otra persona, por ejemplo `a1b2c3d4` (pertenece a Comprador A). Al ser un valor aleatorio de 8 hexadecimales, jamás se habría podido adivinar; solo se conoce porque el Paso 1 lo filtró.
+![Paso 2 - (pegar captura aquí)]()
+
+**Paso 3 — Acceder como un comprador distinto al dueño.**
+Iniciar sesión como un comprador que **no** es el dueño de esa factura, por ejemplo Comprador B (`compradorb@tienda.test`), y abrir directamente la URL con el código ajeno: `/comprador/ver_factura.php?codigo=a1b2c3d4`. La aplicación verifica el rol `comprador`, pero **no** que la factura pertenezca al usuario en sesión (falta `AND f.comprador_id = ?`).
+![Paso 3 - (pegar captura aquí)]()
+
+**Paso 4 — Ver la factura ajena (el daño).**
+Se muestra el ticket completo de Comprador A aunque esa factura no aparece en el "Mis compras" de Comprador B: nombre y correo del comprador, fecha, productos, cantidades, precios unitarios y total. Un usuario cualquiera ha leído datos de otro cliente combinando ambas fallas.
+![Paso 4 - (pegar captura aquí)]()
+
+* **Impacto de la cadena:** pérdida de confidencialidad de todas las facturas cuyos códigos se filtren. Con la lista de códigos del Paso 1, cualquier comprador autenticado lee las facturas de los demás (datos personales, hábitos de compra y montos), material aprovechable para phishing dirigido. El código no secuencial elevó el listón —ya no se enumeran facturas a ciegas—, pero la fuga de códigos del Paso 1 lo anula por completo.
+* **Mitigación de la cadena:** romper cualquiera de los dos eslabones la neutraliza. (1) Corregir el Content-Type de `/prueba-mime/` (`default_type text/plain;` + `X-Content-Type-Options: nosniff`) y no exponer datos sensibles en reportes servidos públicamente, para que no se filtren los códigos. (2) **Sobre todo**, validar la propiedad del recurso en `ver_factura.php` añadiendo `AND comprador_id = ?` a la consulta y respondiendo 404 cuando la factura no sea del usuario en sesión; así, aunque el código se conozca, no se puede abrir la factura de otro. El identificador no secuencial es una defensa en profundidad, no un control de acceso.
 
 **Flujo de Trabajo (GitFlow)**
 El desarrollo se rige bajo un flujo de trabajo de GitFlow con las siguientes reglas:
