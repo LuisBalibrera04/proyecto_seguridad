@@ -43,15 +43,12 @@ flowchart LR
 3. **Red:** Configurar el adaptador de red de VirtualBox en modo "Solo anfitrión" (Host-only) con el servidor DHCP habilitado en el segmento `192.168.56.x`.
 4. **Dependencias:** Ejecutar `sudo apt update && sudo apt install nginx mariadb-client php-fpm php-mysql php-mbstring php-cli git curl unzip ca-certificates openssh-server`. La extensión `mbstring` se usa en la validación de productos y usuarios. En una instalación nueva, el servidor MariaDB lo proporciona Docker. Preparar previamente las dependencias y la imagen para trabajar en la red aislada del laboratorio.
 5. **Servicios:** Habilitar los servicios de Debian con `sudo systemctl enable --now nginx php8.4-fpm ssh`.
-6. **Despliegue del Repositorio:** Copiar el código de la rama que contiene Docker a `/var/www/tienda-lab`. Durante este desarrollo se utiliza `feature/docker-conf`; `main` debe recibir la entrega mediante el flujo de integración del equipo. Asignar permisos básicos con `sudo chown -R debian:www-data /var/www/tienda-lab`.
+6. **Despliegue del Repositorio:** Copiar el código de la rama que contiene Docker a `/var/www/tienda-lab`. Durante este desarrollo se utiliza `feature/docker-conf`; `main` debe recibir la entrega mediante el flujo de integración del equipo. Asignar permisos de solo lectura sobre el código para el servidor web y escritura únicamente en `public/uploads/`: `sudo chown -R debian:www-data /var/www/tienda-lab && sudo chown -R www-data:www-data /var/www/tienda-lab/public/uploads && sudo chmod 0750 /var/www/tienda-lab/public/uploads`.
 7. **Base en Docker:** Seguir la [guía de instalación, migración, verificación y recuperación](docs/docker-mariadb.md). Para el servidor existente usar la ruta de migración, que respalda `tienda_lab`, compara las cuatro tablas y cambia la conexión de PHP. Para una VM nueva usar la sección de instalación nueva, con `database/schema.sql` y `database/seed_productos.sql`. La guía incluye los comandos exactos de instalación de Docker Engine y Compose en Debian 13.
 8. **Configuración Web:** Copiar `deploy/tienda-lab.conf` a `/etc/nginx/sites-available/tienda-lab.conf`, enlazarlo en `/etc/nginx/sites-enabled/`, deshabilitar el sitio `default` que también declare `default_server`, ejecutar `sudo nginx -t` y recargar con `sudo systemctl reload nginx`.
 9. **Comprobación:** Verificar login, catálogo y generación de facturas; reiniciar el contenedor y confirmar que los datos persisten. No usar `docker compose down -v`, porque elimina el volumen de la base.
 
 **Migración desde el servidor actual:** el puerto 3307 permite preparar Docker mientras MariaDB de Debian continúa en 3306. Por decisión del usuario, el motor original permanece encendido durante y después del cambio para facilitar la recuperación; los datos nuevos de Docker no se replican a él automáticamente. Los archivos SQL de ejemplo se importan solo en una instalación nueva. `.env` y `config/local.php` deben contener la misma clave de `tienda_app`; usan formatos diferentes y no se cargan entre sí.
-
-**Usuarios y Credenciales de Prueba**
-*(Pendiente de definición en la etapa de desarrollo de la base de datos y esquema SQL)*
 
 **Vulnerabilidades Implementadas**
 * **Código:** Insecure Direct Object Reference (IDOR) en la consulta de facturas ficticias. *(Implementada; detalle abajo)*
@@ -75,7 +72,7 @@ flowchart LR
 * **Cómo se explota:**
   1. Abrir en el navegador la ruta del recurso de texto plano: `/prueba-mime/reporte.txt`.
   2. Aunque el archivo es un `.txt`, el navegador obedece la cabecera `Content-Type: text/html` enviada por Nginx.
-  3. El navegador renderiza las etiquetas HTML e interpreta el bloque `<script>`, ejecutando JavaScript arbitrario en el contexto del dominio de la tienda.
+  3. El navegador renderiza las etiquetas HTML del archivo en lugar de mostrarlo como texto plano (y ejecutaría cualquier bloque `<script>` si se inyectara contenido en archivos `.txt` servidos bajo esa ruta).
 * **Impacto:** ejecución de código en el cliente (Cross-Site Scripting vía mala configuración de MIME) si un atacante logra inyectar contenido en registros, reportes o archivos de texto servidos bajo esa ruta.
 * **Mitigación:** eliminar la directiva `types` que fuerza `text/html` en recursos de texto para que Nginx utilice `/etc/nginx/mime.types` (`text/plain`), y añadir la cabecera defensiva `X-Content-Type-Options: nosniff`:
   ```nginx

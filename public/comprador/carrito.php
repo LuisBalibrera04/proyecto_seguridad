@@ -12,6 +12,8 @@ if (!isset($_SESSION['carrito']) || !is_array($_SESSION['carrito'])) {
 $db = get_db_connection();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
+
     $accion = $_POST['accion'] ?? '';
     $producto_id = filter_var($_POST['producto_id'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     $cantidad = filter_var($_POST['cantidad'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -24,8 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($cantidad === false) {
             $flash = ['tipo' => 'error', 'msg' => 'La cantidad debe ser un número entero mayor o igual a 1.'];
         } else {
-            // El producto debe existir y estar activo; el stock se toma de la base
-            $stmt = $db->prepare("SELECT nombre, stock FROM productos WHERE id = ? AND activo = 1");
+            // El producto y su vendedor deben existir y estar activos; el stock se toma de la base
+            $stmt = $db->prepare("SELECT p.nombre, p.stock FROM productos p JOIN usuarios u ON u.id = p.vendedor_id WHERE p.id = ? AND p.activo = 1 AND u.activo = 1");
             $stmt->bind_param("i", $producto_id);
             $stmt->execute();
             $producto = $stmt->get_result()->fetch_assoc();
@@ -74,7 +76,7 @@ $items = [];
 $total_centavos = 0;
 $retirados = [];
 
-$stmt = $db->prepare("SELECT id, nombre, precio, stock FROM productos WHERE id = ? AND activo = 1");
+$stmt = $db->prepare("SELECT p.id, p.nombre, p.precio, p.stock FROM productos p JOIN usuarios u ON u.id = p.vendedor_id WHERE p.id = ? AND p.activo = 1 AND u.activo = 1");
 foreach ($_SESSION['carrito'] as $id => $cant) {
     $id = (int) $id;
     $cant = (int) $cant;
@@ -166,6 +168,7 @@ $stmt->close();
                                     <?php endif; ?>
                                 </div>
                                 <form class="cart-item__qty" method="POST" action="carrito.php">
+                                    <?= csrf_field() ?>
                                     <input type="hidden" name="accion" value="actualizar">
                                     <input type="hidden" name="producto_id" value="<?= htmlspecialchars((string) $item['id']) ?>">
                                     <label class="visually-hidden" for="cant-<?= htmlspecialchars((string) $item['id']) ?>">Cantidad de <?= htmlspecialchars($item['nombre']) ?></label>
@@ -176,6 +179,7 @@ $stmt->close();
                                 </form>
                                 <div class="cart-item__subtotal"><?= tl_price((float) $item['subtotal'], 'price price--sm') ?></div>
                                 <form class="cart-item__remove" method="POST" action="carrito.php">
+                                    <?= csrf_field() ?>
                                     <input type="hidden" name="accion" value="quitar">
                                     <input type="hidden" name="producto_id" value="<?= htmlspecialchars((string) $item['id']) ?>">
                                     <button class="icon-btn icon-btn--sm icon-btn--danger" type="submit" aria-label="Quitar <?= htmlspecialchars($item['nombre']) ?> del carrito" title="Quitar"><?= tl_icon('trash') ?></button>
@@ -183,7 +187,8 @@ $stmt->close();
                             </li>
                         <?php endforeach; ?>
                     </ul>
-                    <form class="cart-clear" method="POST" action="carrito.php" onsubmit="return confirm('¿Vaciar el carrito?');">
+                    <form class="cart-clear" method="POST" action="carrito.php" data-confirm="¿Vaciar el carrito?">
+                        <?= csrf_field() ?>
                         <input type="hidden" name="accion" value="vaciar">
                         <button class="btn btn-danger btn-sm" type="submit"><?= tl_icon('trash', 'icon icon--sm') ?> Vaciar carrito</button>
                     </form>
@@ -201,6 +206,7 @@ $stmt->close();
                         <?= tl_price($total_centavos / 100, 'price price--lg') ?>
                     </div>
                     <form method="POST" action="checkout.php">
+                        <?= csrf_field() ?>
                         <button class="btn btn-primary btn-lg btn-block btn-glow" type="submit">Confirmar compra <?= tl_icon('arrow') ?></button>
                     </form>
                     <a class="btn btn-secondary btn-block" href="index.php">Seguir comprando</a>

@@ -136,7 +136,8 @@ $stmt->close();
                                         <td data-label="Acciones">
                                             <div class="row-actions">
                                                 <a class="icon-btn icon-btn--sm" href="editar.php?id=<?= htmlspecialchars((string) $p['id']) ?>" aria-label="Editar <?= htmlspecialchars($p['nombre']) ?>" title="Editar"><?= tl_icon('edit') ?></a>
-                                                <form method="POST" action="eliminar.php" onsubmit="return confirm('¿Seguro que deseas eliminar este producto?');">
+                                                <form method="POST" action="eliminar.php" data-confirm="¿Seguro que deseas eliminar este producto?">
+                                                    <?= csrf_field() ?>
                                                     <input type="hidden" name="id" value="<?= htmlspecialchars((string) $p['id']) ?>">
                                                     <button class="icon-btn icon-btn--sm icon-btn--danger" type="submit" aria-label="Eliminar <?= htmlspecialchars($p['nombre']) ?>" title="Eliminar"><?= tl_icon('trash') ?></button>
                                                 </form>

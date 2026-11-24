@@ -11,7 +11,7 @@ unset($_SESSION['flash']);
 $en_carrito = array_sum($_SESSION['carrito'] ?? []);
 
 $db = get_db_connection();
-$stmt = $db->prepare("SELECT id, nombre, descripcion, precio, stock, imagen FROM productos WHERE activo = 1 AND stock > 0 ORDER BY nombre");
+$stmt = $db->prepare("SELECT p.id, p.nombre, p.descripcion, p.precio, p.stock, p.imagen FROM productos p JOIN usuarios u ON u.id = p.vendedor_id WHERE p.activo = 1 AND u.activo = 1 AND p.stock > 0 ORDER BY p.nombre");
 $stmt->execute();
 $productos = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
@@ -118,6 +118,7 @@ $stmt->close();
                                     <span class="card__stock<?= $tl_stock === 0 ? ' card__stock--out' : ($tl_stock < 10 ? ' card__stock--low' : '') ?>">Disponibles: <?= htmlspecialchars((string) $p['stock']) ?></span>
                                 </div>
                                 <form class="card__actions" method="POST" action="carrito.php">
+                                    <?= csrf_field() ?>
                                     <input type="hidden" name="accion" value="agregar">
                                     <input type="hidden" name="producto_id" value="<?= htmlspecialchars((string) $p['id']) ?>">
                                     <label class="visually-hidden" for="cantidad-<?= htmlspecialchars((string) $p['id']) ?>">Cantidad de <?= htmlspecialchars($p['nombre']) ?></label>

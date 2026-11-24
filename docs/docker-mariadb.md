@@ -281,7 +281,7 @@ sudo docker compose up -d --wait --pull never --wait-timeout 120
 
 Guardar la imagen no respalda los datos: conservar aparte el dump SQL y los archivos de la aplicación. Ensayar y cronometrar el despliegue completo para el límite de 30 minutos. Mantener el acceso de la aplicación dentro de la red de laboratorio definida por el docente; revisar las interfaces adicionales de la VM antes de la entrega.
 
-Docker dentro de la VM cumple la arquitectura local del proyecto, pero no reemplaza el requisito de documentar una vulnerabilidad de servidor. El README conserva esa tarea como pendiente.
+Docker dentro de la VM cumple la arquitectura local del proyecto; la vulnerabilidad intencional de servidor se mantiene implementada en Nginx (`deploy/tienda-lab.conf`) y documentada en el README.
 
 ## Fuentes técnicas
 

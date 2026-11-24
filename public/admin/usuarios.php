@@ -127,6 +127,7 @@ $stmt->close();
                                                 <a class="icon-btn icon-btn--sm" href="usuarios_editar.php?id=<?= htmlspecialchars((string) $u['id']) ?>" aria-label="Editar <?= htmlspecialchars($u['nombre']) ?>" title="Editar"><?= tl_icon('edit') ?></a>
                                                 <?php if ((int) $u['id'] !== $yo): ?>
                                                     <form method="POST" action="usuarios_estado.php">
+                                                        <?= csrf_field() ?>
                                                         <input type="hidden" name="id" value="<?= htmlspecialchars((string) $u['id']) ?>">
                                                         <input type="hidden" name="activo" value="<?= $u['activo'] ? '0' : '1' ?>">
                                                         <button class="icon-btn icon-btn--sm <?= $u['activo'] ? 'icon-btn--danger' : 'icon-btn--ok' ?>" type="submit" aria-label="<?= $u['activo'] ? 'Desactivar' : 'Activar' ?> <?= htmlspecialchars($u['nombre']) ?>" title="<?= $u['activo'] ? 'Desactivar' : 'Activar' ?>"><?= tl_icon('power') ?></button>

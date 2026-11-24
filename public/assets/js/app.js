@@ -311,4 +311,13 @@
         btn.hidden = false;
         btn.addEventListener('click', function () { window.print(); });
     });
+
+    /* ---------- Confirmación en formularios destructivos (compatible con CSP) ---------- */
+    $all('form[data-confirm]').forEach(function (form) {
+        form.addEventListener('submit', function (ev) {
+            if (!window.confirm(form.getAttribute('data-confirm') || '¿Confirmar esta acción?')) {
+                ev.preventDefault();
+            }
+        });
+    });
 }());

@@ -137,6 +137,7 @@ $stmt->close();
                                             <div class="row-actions">
                                                 <a class="icon-btn icon-btn--sm" href="productos_editar.php?id=<?= htmlspecialchars((string) $p['id']) ?>" aria-label="Editar <?= htmlspecialchars($p['nombre']) ?>" title="Editar"><?= tl_icon('edit') ?></a>
                                                 <form method="POST" action="productos_estado.php">
+                                                    <?= csrf_field() ?>
                                                     <input type="hidden" name="id" value="<?= htmlspecialchars((string) $p['id']) ?>">
                                                     <input type="hidden" name="activo" value="<?= $p['activo'] ? '0' : '1' ?>">
                                                     <button class="icon-btn icon-btn--sm <?= $p['activo'] ? 'icon-btn--danger' : 'icon-btn--ok' ?>" type="submit" aria-label="<?= $p['activo'] ? 'Desactivar' : 'Activar' ?> <?= htmlspecialchars($p['nombre']) ?>" title="<?= $p['activo'] ? 'Desactivar' : 'Activar' ?>"><?= tl_icon('power') ?></button>

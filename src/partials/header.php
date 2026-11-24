@@ -65,7 +65,10 @@ require_once __DIR__ . '/ui.php';
                         <span class="user-chip__role"><?= htmlspecialchars($tl_rol) ?></span>
                     </span>
                 </span>
-                <a class="site-nav__link site-nav__link--logout" href="/logout.php"><?= tl_icon('logout') ?><span>Cerrar sesión</span></a>
+                <form class="logout-form" method="POST" action="/logout.php">
+                    <?= csrf_field() ?>
+                    <button class="site-nav__link site-nav__link--logout" type="submit"><?= tl_icon('logout') ?><span>Cerrar sesión</span></button>
+                </form>
             <?php else: ?>
                 <a class="site-nav__link" href="/login.php"><?= tl_icon('login') ?><span>Iniciar sesión</span></a>
                 <a class="btn btn-primary btn-sm" href="/register.php"><?= tl_icon('user-plus', 'icon icon--sm') ?><span>Registrarse</span></a>

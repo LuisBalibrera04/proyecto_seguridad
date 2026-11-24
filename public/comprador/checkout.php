@@ -10,6 +10,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit("Método no permitido.");
 }
 
+require_csrf();
+
 $carrito = $_SESSION['carrito'] ?? [];
 if (!is_array($carrito) || empty($carrito)) {
     $_SESSION['flash'] = ['tipo' => 'error', 'msg' => 'Tu carrito está vacío.'];
@@ -28,8 +30,8 @@ try {
     $items = [];
     $total_centavos = 0;
 
-    // Bloquea cada fila de producto hasta el commit/rollback
-    $stmt = $db->prepare("SELECT id, nombre, precio, stock, activo FROM productos WHERE id = ? FOR UPDATE");
+    // Bloquea cada fila de producto hasta el commit/rollback y verifica que el vendedor siga activo
+    $stmt = $db->prepare("SELECT p.id, p.nombre, p.precio, p.stock, p.activo, (SELECT u.activo FROM usuarios u WHERE u.id = p.vendedor_id) AS vendedor_activo FROM productos p WHERE p.id = ? FOR UPDATE");
     foreach ($carrito as $producto_id => $cantidad) {
         $producto_id = (int) $producto_id;
         $cantidad = (int) $cantidad;
@@ -41,7 +43,7 @@ try {
         $stmt->execute();
         $p = $stmt->get_result()->fetch_assoc();
 
-        if (!$p || !(int) $p['activo']) {
+        if (!$p || !(int) $p['activo'] || !(int) $p['vendedor_activo']) {
             throw new RuntimeException("Uno de los productos de tu carrito ya no está disponible.");
         }
         if ((int) $p['stock'] < $cantidad) {
