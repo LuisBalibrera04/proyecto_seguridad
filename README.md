@@ -116,12 +116,32 @@ Se muestra el ticket completo de Comprador A aunque esa factura no aparece en el
 **Usuarios y Credenciales de Prueba**
 *(Cuentas ficticias de uso exclusivo para el entorno aislado del laboratorio)*
 
+## Credenciales de Acceso (Entorno de Laboratorio)
+
+### 1. Servidor Debian 13 (Consola VirtualBox / SSH)
+* **Usuario del sistema:** `debian`
+* **Contraseña:** `qwerty`
+* **Privilegios:** El usuario `debian` cuenta con permisos `sudo`.
+* **Configuración de red:** Adaptador puente (*Bridged*) en modo dinámico (**DHCP**) sobre la interfaz `enp0s3`.
+  * Para consultar la IP asignada en el laboratorio, iniciar sesión en consola y ejecutar:
+    ```bash
+    ip -br a
+    ```
+  * Acceso web una vez obtenida la IP: `http://<IP_ASIGNADA>/`
+
+### 2. Usuarios de Prueba de la Aplicación Web
+
 | Rol | Correo electrónico | Contraseña |
 |---|---|---|
 | **Administrador** | `admin@tienda.test` | `AdminLab.2026!` |
 | **Vendedor** | `vendedor@tienda.test` | `Vend_Store88*` |
 | **Comprador A** | `compradora@tienda.test` | `ClientA.99$$` |
 | **Comprador B** | `compradorb@tienda.test` | `ClientB.77$$` |
+
+### 3. Servicios Activos al Iniciar la VM
+Al encender la máquina virtual, los siguientes servicios inician de forma automática sin intervención manual:
+* **Servidor Web y PHP:** `nginx` y `php8.4-fpm`
+* **Base de Datos (Docker):** Contenedor `tienda-lab-db-1` (`mariadb:11.8`, puerto local `127.0.0.1:3307`)
 
 **Flujo de Trabajo (GitFlow)**
 El desarrollo se rige bajo un flujo de trabajo de GitFlow con las siguientes reglas:
