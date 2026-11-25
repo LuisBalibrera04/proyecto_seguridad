@@ -325,16 +325,23 @@ button { font: inherit; }
     gap: .45rem;
     padding: .5rem .75rem;
     border-radius: 10px;
+    border: 0;
+    background: transparent;
     color: var(--text);
     text-decoration: none;
+    font-family: inherit;
     font-weight: 500;
     font-size: .94rem;
+    cursor: pointer;
     transition: background-color .2s, color .2s;
 }
 .site-nav__link .icon { color: var(--text-muted); transition: color .2s; }
 .site-nav__link:hover { background: var(--surface-2); color: var(--text); }
 .site-nav__link:hover .icon { color: var(--accent); }
 .site-nav__link--logout:hover .icon { color: var(--danger); }
+.logout-form { margin: 0; display: inline-flex; }
+.site-nav .logout-form { display: flex; }
+.site-nav .logout-form .site-nav__link { width: 100%; }
 
 .user-chip, .sidebar__user {
     display: inline-flex;

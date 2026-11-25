@@ -33,14 +33,19 @@ $rol = $usuario['rol'];
 $activo = (int) $usuario['activo'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
+
     $nombre = trim($_POST['nombre'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $rol = $_POST['rol'] ?? '';
     $activo = isset($_POST['activo']) ? 1 : 0;
     $password = $_POST['password'] ?? '';
+    $admin_password = $_POST['admin_password'] ?? '';
 
-    // Validaciones del lado del servidor
-    if ($nombre === '') {
+    if (rate_limit_superado('admin_reauth', 5, 300)) {
+        http_response_code(429);
+        $error = "Demasiados intentos fallidos de confirmación. Espera unos minutos.";
+    } elseif ($nombre === '') {
         $error = "El nombre es obligatorio.";
     } elseif (mb_strlen($nombre) > 100) {
         $error = "El nombre no puede superar los 100 caracteres.";
@@ -50,12 +55,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = "El correo no puede superar los 150 caracteres.";
     } elseif (!in_array($rol, $roles, true)) {
         $error = "Selecciona un rol válido.";
-    } elseif ($password !== '' && strlen($password) < 8) {
-        $error = "La nueva contraseña debe tener al menos 8 caracteres.";
     } elseif ($es_propio && $rol !== 'administrador') {
         $error = "No puedes quitarte el rol de administrador.";
     } elseif ($es_propio && $activo !== 1) {
         $error = "No puedes desactivar tu propia cuenta.";
+    } else {
+        $error_pwd = $password !== '' ? validar_password($password) : null;
+        if ($error_pwd !== null) {
+            $error = $error_pwd;
+        } elseif (!verificar_password_usuario((int) current_user_id(), $admin_password)) {
+            rate_limit_registrar('admin_reauth', 300);
+            $error = "Tu contraseña actual de administrador no es correcta.";
+        } else {
+            rate_limit_limpiar('admin_reauth');
+        }
     }
 
     if ($error === '') {
@@ -73,6 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($error === '') {
         try {
+            $password_hash = null;
             if ($password !== '') {
                 // La contraseña solo se cambia si se llenó el campo
                 $password_hash = password_hash($password, PASSWORD_DEFAULT);
@@ -85,9 +99,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute();
             $stmt->close();
 
-            // Mantener coherente la sesión del admin si editó su propio nombre
+            // Mantener coherente la sesión del admin si editó su propia cuenta
             if ($es_propio) {
                 $_SESSION['nombre'] = $nombre;
+                if ($password_hash !== null) {
+                    $_SESSION['password_ver'] = hash('sha256', $password_hash);
+                }
             }
 
             header("Location: usuarios.php?ok=editado");
@@ -142,6 +159,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
             <section class="form-card glass" aria-label="Formulario de edición de usuario">
                 <form method="POST" action="usuarios_editar.php?id=<?= htmlspecialchars((string) $id) ?>">
+                    <?= csrf_field() ?>
                     <div class="form-section">
                         <div class="form-section__head">
                             <h2><?= tl_icon('user') ?> Datos de la cuenta</h2>
@@ -186,12 +204,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <label class="field__label" for="u-password">Nueva contraseña</label>
                                 <div class="input-wrap input-wrap--action">
                                     <?= tl_icon('lock') ?>
-                                    <input id="u-password" type="password" name="password" minlength="8" autocomplete="new-password" aria-describedby="u-password-hint">
+                                    <input id="u-password" type="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="u-password-hint">
                                     <button class="input-action" type="button" data-toggle-password aria-controls="u-password" aria-pressed="false" aria-label="Mostrar contraseña" hidden>
                                         <?= tl_icon('eye', 'icon icon-show') ?><?= tl_icon('eye-off', 'icon icon-hide') ?>
                                     </button>
                                 </div>
-                                <p class="field__hint" id="u-password-hint">Déjala vacía para no cambiarla.</p>
+                                <p class="field__hint" id="u-password-hint">Déjala vacía para no cambiarla (si la cambias: de 8 a 72 caracteres, con mayúsculas, minúsculas y números).</p>
+                            </div>
+                            <div class="field">
+                                <label class="field__label" for="u-admin-password">Tu contraseña actual (confirmación)</label>
+                                <div class="input-wrap input-wrap--action">
+                                    <?= tl_icon('shield') ?>
+                                    <input id="u-admin-password" type="password" name="admin_password" maxlength="72" autocomplete="current-password" aria-describedby="u-admin-password-hint" required>
+                                    <button class="input-action" type="button" data-toggle-password aria-controls="u-admin-password" aria-pressed="false" aria-label="Mostrar contraseña" hidden>
+                                        <?= tl_icon('eye', 'icon icon-show') ?><?= tl_icon('eye-off', 'icon icon-hide') ?>
+                                    </button>
+                                </div>
+                                <p class="field__hint" id="u-admin-password-hint">Confirma tu identidad de administrador para guardar los cambios.</p>
                             </div>
                         </div>
                     </div>

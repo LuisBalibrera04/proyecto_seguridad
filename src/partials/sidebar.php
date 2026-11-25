@@ -37,6 +37,9 @@ if (($_SESSION['rol'] ?? '') === 'vendedor') {
             <span class="user-chip__name"><?= htmlspecialchars((string) ($_SESSION['nombre'] ?? '')) ?></span>
             <span class="user-chip__role"><?= htmlspecialchars((string) ($_SESSION['rol'] ?? '')) ?></span>
         </span>
-        <a class="icon-btn icon-btn--sm" href="/logout.php" aria-label="Cerrar sesión"><?= tl_icon('logout') ?></a>
+        <form class="logout-form" method="POST" action="/logout.php">
+            <?= csrf_field() ?>
+            <button class="icon-btn icon-btn--sm" type="submit" aria-label="Cerrar sesión" title="Cerrar sesión"><?= tl_icon('logout') ?></button>
+        </form>
     </div>
 </aside>

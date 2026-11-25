@@ -55,6 +55,15 @@ function guardar_imagen_producto(array $file): string|null {
         throw new RuntimeException("Formato no permitido. Solo se aceptan imágenes JPG, PNG o WEBP.");
     }
 
+    // Verificar estructura y dimensiones reales de la imagen (evita archivos truncados y bombas de píxeles)
+    $dimensiones = @getimagesize($tmp);
+    if ($dimensiones === false || $dimensiones[0] < 1 || $dimensiones[1] < 1) {
+        throw new RuntimeException("El archivo subido no es una imagen válida.");
+    }
+    if ($dimensiones[0] > 4096 || $dimensiones[1] > 4096) {
+        throw new RuntimeException("Las dimensiones de la imagen no pueden superar 4096 × 4096 píxeles.");
+    }
+
     // Nombre aleatorio: se descarta por completo el nombre original
     $nombre = bin2hex(random_bytes(16)) . '.' . $permitidos[$mime];
     $destino = __DIR__ . '/../public/uploads/' . $nombre;

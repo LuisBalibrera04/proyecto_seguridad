@@ -10,31 +10,45 @@ if (is_logged_in()) {
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = $_POST['email'] ?? '';
-    $password = $_POST['password'] ?? '';
+    require_csrf();
 
-    $db = get_db_connection();
+    if (rate_limit_superado('login', 5, 300)) {
+        http_response_code(429);
+        $error = "Demasiados intentos fallidos. Espera unos minutos antes de volver a intentarlo.";
+    } else {
+        $email = trim($_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
 
-    // Prevención de SQLi con sentencias preparadas
-    $stmt = $db->prepare("SELECT id, nombre, password_hash, rol FROM usuarios WHERE email = ? AND activo = 1");
-    $stmt->bind_param("s", $email);
-    $stmt->execute();
-    $result = $stmt->get_result();
+        // Limitar a 72 bytes para evitar entradas desmesuradas en Bcrypt
+        $password_valida = is_string($password) && $password !== '' && strlen($password) <= 72;
 
-    if ($row = $result->fetch_assoc()) {
-        // Nota: Soporta contraseñas en texto plano (común en labs) o encriptadas con password_hash
-        if (password_verify($password, $row['password_hash'])) {
+        $db = get_db_connection();
+
+        // Prevención de SQLi con sentencias preparadas
+        $stmt = $db->prepare("SELECT id, nombre, password_hash, rol FROM usuarios WHERE email = ? AND activo = 1");
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        // Ejecutar siempre password_verify para evitar enumeración de correos por diferencia de tiempo
+        $hash_objetivo = $row ? (string) $row['password_hash'] : AUTH_DUMMY_HASH;
+        $credenciales_ok = $password_valida && password_verify($password, $hash_objetivo) && $row !== null;
+
+        if ($credenciales_ok) {
+            rate_limit_limpiar('login');
             session_regenerate_id(true); // Prevenir Session Fixation
-            $_SESSION['usuario_id'] = $row['id'];
+            $_SESSION['usuario_id'] = (int) $row['id'];
             $_SESSION['nombre'] = $row['nombre'];
             $_SESSION['rol'] = $row['rol'];
+            $_SESSION['password_ver'] = hash('sha256', (string) $row['password_hash']);
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
             header("Location: /");
             exit;
-        } else {
-            $error = "Credenciales incorrectas.";
         }
-    } else {
+
+        rate_limit_registrar('login', 300);
         $error = "Credenciales incorrectas.";
     }
 }
@@ -72,25 +86,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <p class="auth-card__lead">Bienvenido de nuevo. Ingresa tus datos para continuar.</p>
             <div class="toast-region">
                 <?php if (isset($_GET['registrado'])): ?>
-                    <?= tl_toast('ok', 'Cuenta creada. Ya puedes iniciar sesión.') ?>
+                    <?= tl_toast('ok', 'Solicitud procesada. Si el correo estaba disponible, ya puedes iniciar sesión.') ?>
                 <?php endif; ?>
                 <?php if ($error): ?>
                     <?= tl_toast('error', $error) ?>
                 <?php endif; ?>
             </div>
             <form class="form" method="POST" action="/login.php">
+                <?= csrf_field() ?>
                 <div class="field">
                     <label class="field__label" for="login-email">Email</label>
                     <div class="input-wrap">
                         <?= tl_icon('mail') ?>
-                        <input id="login-email" type="email" name="email" autocomplete="email" placeholder="tu@correo.com" required>
+                        <input id="login-email" type="email" name="email" maxlength="150" autocomplete="email" placeholder="tu@correo.com" required>
                     </div>
                 </div>
                 <div class="field">
                     <label class="field__label" for="login-password">Contraseña</label>
                     <div class="input-wrap input-wrap--action">
                         <?= tl_icon('lock') ?>
-                        <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+                        <input id="login-password" type="password" name="password" maxlength="72" autocomplete="current-password" required>
                         <button class="input-action" type="button" data-toggle-password aria-controls="login-password" aria-pressed="false" aria-label="Mostrar contraseña" hidden>
                             <?= tl_icon('eye', 'icon icon-show') ?><?= tl_icon('eye-off', 'icon icon-hide') ?>
                         </button>

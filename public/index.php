@@ -12,10 +12,11 @@ $paneles = [
 
 $db = get_db_connection();
 $result = $db->query(
-    "SELECT nombre, descripcion, precio, stock, imagen
-     FROM productos
-     WHERE activo = 1 AND stock > 0
-     ORDER BY nombre"
+    "SELECT p.nombre, p.descripcion, p.precio, p.stock, p.imagen
+     FROM productos p
+     JOIN usuarios u ON u.id = p.vendedor_id
+     WHERE p.activo = 1 AND u.activo = 1 AND p.stock > 0
+     ORDER BY p.nombre"
 );
 $productos = $result->fetch_all(MYSQLI_ASSOC);
 ?>

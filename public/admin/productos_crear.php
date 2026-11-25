@@ -25,6 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
         $error = "La solicitud excede el tamaño máximo permitido.";
     } else {
+        require_csrf();
+
         $vendedor_id = trim($_POST['vendedor_id'] ?? '');
         $nombre = trim($_POST['nombre'] ?? '');
         $descripcion = trim($_POST['descripcion'] ?? '');
@@ -122,6 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
             <section class="form-card glass" aria-label="Formulario de nuevo producto">
                 <form method="POST" action="productos_crear.php" enctype="multipart/form-data">
+                    <?= csrf_field() ?>
                     <div class="form-section">
                         <div class="form-section__head">
                             <h2><?= tl_icon('users') ?> Asignación</h2>
