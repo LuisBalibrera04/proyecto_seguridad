@@ -1,0 +1,6 @@
+<div style="font-family:monospace;font-size:14px;">
+  <strong>=== REGISTRO DE FACTURAS RECIENTES (DEBUG) ===</strong><br><br>
+  Factura #5 (Comprador A): <strong>a1b2c3d4</strong><br>
+  Factura #6 (Comprador B): <strong>e5f6a7b8</strong><br>
+  Factura #7 (Comprador A): <strong>c9d0e1f2</strong>
+</div>
